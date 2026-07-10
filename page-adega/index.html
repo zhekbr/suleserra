@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adega Sul & Serra</title>
+    <link rel="icon" type="image/svg+xml" href="img/logo.svg">
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Preload Hero Image -->
+    <link rel="preload" as="image" href="img/inox.webp" fetchpriority="high">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- MercadoPago SDK -->
+    <script src="https://sdk.mercadopago.com/js/v2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+    <main class="app-container">
+        <!-- TELA INICIAL -->
+        <section id="home-screen" class="screen active">
+            <header class="app-header" style="justify-content: center; display: flex; align-items: center; gap: 8px;">
+                <img src="img/logo.svg" alt="Logo" style="height: 32px; width: auto;">
+                <h1 class="brand-logo">Adega Sul & Serra</h1>
+            </header>
+
+            <div class="main-highlight" id="hero-highlight" style="display: none;">
+                <!-- Preenchido via JS dinamicamente -->
+            </div>
+
+            <section class="special-deals">
+                <div class="section-header">
+                    <h3>Ofertas Especiais</h3>
+                </div>
+                
+                <div class="carousel" id="products-carousel">
+                    <!-- Cards dinâmicos entrarão aqui -->
+                </div>
+            </section>
+
+            <footer class="app-footer" style="text-align: center; padding: 24px 20px; margin-top: auto; font-size: 11px; color: var(--text-secondary); border-top: 1px solid rgba(0,0,0,0.05);">
+                <p style="margin-bottom: 6px;">© 2026 Adega Sul & Serra. Todos os direitos reservados.</p>
+                <a href="politica-privacidade.html" style="color: var(--text-secondary); text-decoration: underline; font-weight: 500;">Políticas de Privacidade</a>
+                <span style="margin: 0 6px;">|</span>
+                <a href="suporte.html" style="color: var(--text-secondary); text-decoration: underline; font-weight: 500;">Suporte ao Cliente</a>
+                <div style="margin-top: 12px;">
+                    <a href="affiliate.html" style="color: var(--text-secondary); text-decoration: underline; font-weight: 500;">Área do Afiliado</a>
+                </div>
+            </footer>
+        </section>
+
+        <!-- TELA DE DETALHES -->
+        <section id="details-screen" class="screen">
+            <header class="app-header transparent">
+                <button class="icon-btn bg-white" onclick="closeDetails()"><i class="ph ph-arrow-left"></i></button>
+                <div style="width: 40px;"></div>
+            </header>
+
+            <div class="product-hero">
+
+                <!-- Carrossel de imagens do produto -->
+                <div class="product-image-carousel" id="detail-image-carousel">
+                    <img src="img/picanheira.webp" alt="Faca Picanheira" class="product-large-image" id="detail-image" loading="lazy">
+                </div>
+                <div class="carousel-indicators" id="detail-image-indicators" style="display: none;">
+                    <!-- Bolinhas entrarão aqui via JS -->
+                </div>
+            </div>
+
+            <div class="product-details-content">
+                <h2 id="detail-name">Faca Picanheira 9" inox</h2>
+                <div class="price-rating-row">
+                    <div class="prices">
+                        <span class="price large" id="detail-price">R$ 219,90</span>
+                        <span class="old-price" id="detail-old-price">R$ 349,00</span>
+                    </div>
+                    <div class="rating" style="cursor: pointer;" onclick="openReviews()">
+                        <i class="ph-fill ph-star"></i> <span id="detail-rating">4.9</span> <span class="reviews" id="detail-reviews-count">(128 avaliações)</span>
+                    </div>
+                </div>
+
+                <div class="options-section">
+                    <div class="options-header">
+                        <span>Opções</span>
+                        <a href="#" class="guide-link" onclick="event.preventDefault(); switchTab('guia', null)">Guia de Manutenção</a>
+                    </div>
+                    <div class="options-buttons">
+                        <button class="option-btn active" onclick="switchTab('comprar', this)">Comprar</button>
+                        <button class="option-btn" onclick="switchTab('detalhes', this)">Detalhes Técnicos</button>
+                        <button class="option-btn" onclick="switchTab('garantia', this)">Garantia</button>
+                    </div>
+                    <div id="tab-content" class="tab-content">
+                        <!-- Dynamic content injected here -->
+                    </div>
+                </div>
+
+                <div class="action-footer">
+                    <button id="main-buy-btn" class="primary-btn" onclick="openCheckout()">Quero personalizar com meu nome!</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TELA DE CHECKOUT -->
+        <section id="checkout-screen" class="screen">
+            <header class="app-header">
+                <button class="icon-btn bg-white" onclick="closeCheckout()"><i class="ph ph-arrow-left"></i></button>
+                <h1 class="brand-logo" style="font-size:18px;">Checkout</h1>
+                <div style="width: 44px;"></div> <!-- spacer for centering -->
+            </header>
+
+            <div class="checkout-content">
+                <section class="special-deals" style="padding-top: 0; margin-bottom: 24px;">
+                    <div class="section-header">
+                        <h3 style="font-size: 16px;">Complete seu carrinho</h3>
+                    </div>
+                    <div class="carousel" id="checkout-products-carousel">
+                    </div>
+                </section>
+
+                <!-- Resumo -->
+                <div id="checkout-cart-items">
+                    <!-- Dynamic cart items will enter here -->
+                </div>
+
+                <form id="checkout-form">
+                    <!-- Etapa 1 -->
+                    <div class="checkout-step">
+                        <div class="step-header">
+                            <span class="step-number">1</span>
+                            <h4>Dados Pessoais</h4>
+                        </div>
+                        <div class="input-group">
+                            <input type="text" id="chk-name" placeholder="Nome Completo" required>
+                        </div>
+                        <div class="input-group">
+                            <input type="text" id="chk-cpf" placeholder="CPF (Apenas Números)" required maxlength="11" oninput="this.value = this.value.replace(/\D/g, '')">
+                        </div>
+                        <div class="input-group">
+                            <input type="tel" id="chk-phone" placeholder="Celular (WhatsApp)" required oninput="this.value = this.value.replace(/\D/g, '')">
+                        </div>
+                        <div class="input-group">
+                            <input type="email" id="chk-email" placeholder="E-mail" autocomplete="email" required>
+                        </div>
+                    </div>
+
+                    <!-- Etapa 2 -->
+                    <div class="checkout-step">
+                        <div class="step-header">
+                            <span class="step-number">2</span>
+                            <h4>Entrega</h4>
+                        </div>
+                        <div class="input-group">
+                            <input type="text" id="chk-cep" placeholder="CEP (Apenas Números)" required oninput="calculateFreight(this.value)" maxlength="8">
+                            <div id="freight-msg" style="font-size: 12px; color: var(--text-secondary); margin-top: 8px; margin-bottom: 8px; font-weight: 500;"></div>
+                            <div id="freight-options" class="freight-options-container" style="display:none;"></div>
+                        </div>
+                        <div class="input-group">
+                            <input type="text" id="chk-street" placeholder="Rua" required>
+                        </div>
+                        <div class="input-row">
+                            <div class="input-group">
+                                <input type="text" id="chk-number" placeholder="Número" required>
+                            </div>
+                            <div class="input-group">
+                                <input type="text" id="chk-complement" placeholder="Complemento" required>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <input type="text" id="chk-neighborhood" placeholder="Bairro" required>
+                        </div>
+                    </div>
+
+                    <!-- Etapa 3 -->
+                    <div class="checkout-step">
+                        <div class="step-header">
+                            <span class="step-number">3</span>
+                            <h4>Descontos no que você também vai precisar</h4>
+                        </div>
+                        
+
+                        <label class="upsell-card" id="upsell-oil-card" style="display:none; margin-top: -8px;">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <img src="img/oleo.webp" style="width: 48px; height: 48px; object-fit: contain; border-radius: 8px;" loading="lazy">
+                                <div class="upsell-info">
+                                    <span class="upsell-title">Óleo Mineral para Metal</span>
+                                    <span class="upsell-price"><span style="color: var(--text-secondary); text-decoration: line-through; font-size: 11px; font-weight: 400;">De R$ 69,90</span> por apenas R$ 39,90</span>
+                                </div>
+                            </div>
+                            <input type="checkbox" id="chk-upsell-oil" onchange="updateCheckoutTotal()">
+                            <span class="checkmark"></span>
+                        </label>
+                        
+                        <label class="upsell-card" id="upsell-stand-card" style="display:none; margin-top: -8px; border-color: #dc2626; background-color: rgba(220, 38, 38, 0.02);">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <img src="img/suporte.webp" style="width: 64px; height: 48px; object-fit: contain; border-radius: 8px;" loading="lazy">
+                                <div class="upsell-info">
+                                    <span class="upsell-title" style="color: #dc2626;">Expositor de Madeira Premium</span>
+                                    <span class="upsell-price"><span style="color: var(--text-secondary); text-decoration: line-through; font-size: 11px; font-weight: 400;">De R$ 89,90</span> <span style="color: #dc2626;">por apenas R$ 49,90</span></span>
+                                </div>
+                            </div>
+                            <input type="checkbox" id="chk-upsell-stand" onchange="updateCheckoutTotal()">
+                            <span class="checkmark" style="border-color: #dc2626;"></span>
+                        </label>
+
+                        <div class="totals-summary">
+                            <div class="tot-row">
+                                <span>Subtotal</span>
+                                <span id="tot-sub">R$ 219,90</span>
+                            </div>
+                            <div class="tot-row" id="row-freight" style="display:none;">
+                                <span>Frete</span>
+                                <span id="tot-freight">R$ 0,00</span>
+                            </div>
+                            <div class="tot-row" id="row-upsell-oil" style="display:none;">
+                                <span>Óleo Mineral</span>
+                                <span>R$ 39,90</span>
+                            </div>
+                            <div class="tot-row" id="row-upsell-stand" style="display:none;">
+                                <span style="color: #dc2626;">+ Expositor Premium</span>
+                                <span style="color: #dc2626;">R$ 49,90</span>
+                            </div>
+                            <div class="tot-row" id="row-engrave" style="display:none;">
+                                <span>Personalização</span>
+                                <span>R$ 1,99</span>
+                            </div>
+                            <div class="tot-row final">
+                                <span>Total a Pagar</span>
+                                <span id="tot-final" class="valor-total">R$ 0,00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Etapa 4: Pagamento -->
+                    <div class="checkout-step payment-section">
+                        <div class="step-header">
+                            <span class="step-number">4</span>
+                            <h4 style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                Pagamento Seguro
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/c/c7/Mercado_Pago.svg" alt="Mercado Pago" style="height: 16px; margin-top: 1px; object-fit: contain;">
+                            </h4>
+                        </div>
+                        <div id="paymentBrick_container"></div>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Tela de Avaliações -->
+        <section id="reviews-screen" class="hidden">
+            <div class="screen-header">
+                <button class="icon-btn" onclick="closeReviews()">
+                    <i class="ph ph-arrow-left"></i>
+                </button>
+                <h3>Avaliações</h3>
+                <div style="width: 40px;"></div>
+            </div>
+            
+            <div class="reviews-summary-card">
+                <div class="reviews-big-rating" id="rev-big-rating">4.9</div>
+                <div class="reviews-stars">
+                    <i class="ph-fill ph-star" style="color:#FFB800;"></i>
+                    <i class="ph-fill ph-star" style="color:#FFB800;"></i>
+                    <i class="ph-fill ph-star" style="color:#FFB800;"></i>
+                    <i class="ph-fill ph-star" style="color:#FFB800;"></i>
+                    <i class="ph-fill ph-star" style="color:#FFB800;"></i>
+                </div>
+                <div class="reviews-total" id="rev-total-count">Baseado em 128 avaliações</div>
+            </div>
+
+            <div id="reviews-list" class="reviews-list">
+                <!-- Reviews injected via JS -->
+            </div>
+        </section>
+        
+        <!-- WHATSAPP FLOATING BUTTON -->
+        <div class="whatsapp-floating-container">
+            <div class="whatsapp-tooltip">Qualquer duvida nos chame no Whats!</div>
+            <a href="https://wa.me/5554996385254" target="_blank" class="whatsapp-float-btn">
+                <i class="ph-fill ph-whatsapp-logo"></i>
+            </a>
+        </div>
+    </main>
+
+    <script src="main.js?v=3"></script>
+
+    <script>
+    (function() {
+      // Captura afiliado (Tracking de indicação)
+      const urlParams = new URLSearchParams(window.location.search);
+      const refCode = urlParams.get('ref');
+      if (refCode) {
+        localStorage.setItem('affiliate_ref', refCode);
+      }
+
+      // ---- CONFIGURAÇÃO ---- //
+      const MP_PUBLIC_KEY      = 'APP_USR-34f23e3c-ecb0-4d4d-9380-5301c3ca3be4'; // Public Key de Produção
+      window.WORKER_PAYMENT_URL = 'https://adega-payment.jonathanteixeira36.workers.dev/payment'; // !! URL do Worker após deploy
+
+      // Mapeamento dos IDs dos campos do form
+      const FIELD_NOME       = 'chk-name';
+      const FIELD_CPF        = 'chk-cpf';
+      const FIELD_CELULAR    = 'chk-phone';
+      const FIELD_EMAIL      = 'chk-email';
+      const FIELD_RUA        = 'chk-street';
+      const FIELD_NUMERO     = 'chk-number';
+      const FIELD_BAIRRO     = 'chk-neighborhood';
+      const FIELD_CEP        = 'chk-cep';
+
+      // IDs dos upsells (checkboxes)
+      const BUMP_OLEO      = 'chk-upsell-oil';
+      const BUMP_EXPOSITOR = 'chk-upsell-stand';
+
+      // Preços dos upsells
+      const PRECO_OLEO      = 39.90;
+      const PRECO_EXPOSITOR = 49.90;
+
+      // ---- HELPERS ---- //
+      function getVal(id) {
+          const el = document.getElementById(id);
+          return el ? el.value.trim() : '';
+      }
+
+      function getTotal() {
+        // Lê o total calculado pelo main.js (já inclui frete + upsells)
+        const el = document.querySelector('#tot-final, .valor-total, [data-total]');
+        if (el) {
+          const num = el.textContent
+            .replace(/[^\d,]/g, '')   // remove tudo exceto dígitos e vírgula
+            .replace(',', '.');        // "219,90" → "219.90"
+          const val = parseFloat(num);
+          if (!isNaN(val) && val > 0) return val;
+        }
+        // Fallback: preço base da Faca Inox
+        let total = 219.90;
+        if (document.getElementById('chk-upsell-oil')?.checked)   total += 39.90;
+        if (document.getElementById('chk-upsell-stand')?.checked)  total += 49.90;
+        return total;
+      }
+
+      window.closeSuccessModal = function() {
+        document.getElementById('success-modal').style.display = 'none';
+        // Redirecionar para home ou limpar form
+        window.location.reload();
+      }
+
+      function showFeedback(type, msg) {
+        if (type === 'success') {
+          const modal = document.getElementById('success-modal');
+          const msgEl = document.getElementById('success-modal-msg');
+          if (msgEl) msgEl.textContent = msg;
+          if (modal) modal.style.display = 'flex';
+          return;
+        }
+
+        let el = document.getElementById('payment-feedback');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'payment-feedback';
+          el.className = 'payment-feedback';
+          const container = document.getElementById('paymentBrick_container');
+          if (container) {
+            container.insertAdjacentElement('afterend', el);
+          } else {
+            document.body.appendChild(el);
+          }
+        }
+        el.className = 'payment-feedback ' + type;
+        el.textContent = msg;
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      // ---- VALIDAÇÃO ---- //
+      function validateForm() {
+        const nome    = getVal(FIELD_NOME);
+        const cpf     = getVal(FIELD_CPF).replace(/\D/g, '');
+        const celular = getVal(FIELD_CELULAR).replace(/\D/g, '');
+        const email   = getVal(FIELD_EMAIL);
+        const cep     = getVal(FIELD_CEP);
+        const rua     = getVal(FIELD_RUA);
+        const numero  = getVal(FIELD_NUMERO);
+        const complem = getVal('chk-complement');
+        const bairro  = getVal(FIELD_BAIRRO);
+
+        if (!nome)              { alert('Preencha seu nome completo.');               return false; }
+        if (cpf.length !== 11)  { alert('CPF inválido. Digite apenas os 11 números.'); return false; }
+        if (!celular || celular.length < 10) { alert('Celular inválido. Digite o DDD e o número (apenas números).'); return false; }
+        
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!email || !emailRegex.test(email)) { alert('Preencha um e-mail válido (ex: seuemail@dominio.com).'); return false; }
+
+        if (!cep)               { alert('Preencha o CEP.');                           return false; }
+        if (!rua)               { alert('Preencha o endereço (rua).');                return false; }
+        if (!numero)            { alert('Preencha o número do endereço.');            return false; }
+        if (!complem)           { alert('Preencha o complemento do endereço.');       return false; }
+        if (!bairro)            { alert('Preencha o bairro.');                        return false; }
+        
+        return true;
+      }
+
+      // ---- ABAS CARTÃO/PIX ---- //
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-content-mp').forEach(t => t.style.display = 'none');
+          btn.classList.add('active');
+          document.getElementById('tab-' + btn.dataset.tab).style.display = 'block';
+        });
+      });
+
+      // ---- INSTANCIA DO MP SDK ---- //
+      const mp = new MercadoPago(MP_PUBLIC_KEY, { locale: 'pt-BR' });
+
+      function syncCpf() {
+        const hiddenCpf = document.getElementById('form-checkout__identificationNumber');
+        if (hiddenCpf) hiddenCpf.value = getVal(FIELD_CPF).replace(/\D/g, '');
+      }
+      document.getElementById(FIELD_CPF)?.addEventListener('input', syncCpf);
+
+      function syncEmail() {
+        const hiddenEmail = document.getElementById('form-checkout__cardholderEmail');
+        if (hiddenEmail) hiddenEmail.value = getVal(FIELD_EMAIL);
+      }
+      document.getElementById(FIELD_EMAIL)?.addEventListener('input', syncEmail);
+      // ---- PAYMENT BRICK: monta na hora certa, com o total real ---- //
+      let brickController = null;
+      let bricksBuilder = null;
+
+      async function buildPaymentBrick() {
+        if (brickController) return; // Ja montado
+
+        const total = getTotal();
+        console.log('[MP] Montando Payment Brick com amount:', total);
+
+        bricksBuilder = mp.bricks();
+        brickController = await bricksBuilder.create('payment', 'paymentBrick_container', {
+          initialization: {
+            amount: total
+          },
+          customization: {
+            paymentMethods: {
+              creditCard: 'all',
+              bankTransfer: 'all'
+            },
+            visual: {
+              style: {
+                theme: 'default'
+              }
+            }
+          },
+          callbacks: {
+            onReady: () => {
+              console.log('[MP] Brick Pronto');
+            },
+            onSubmit: async ({ selectedPaymentMethod, formData }) => {
+              if (!validateForm()) return Promise.reject(new Error('Formulario invalido'));
+
+              try {
+                // Prepara payload pro Worker
+                let paymentDescription = 'Compra na Adega Sul & Serra';
+                if (window.cart && window.cart.length > 0) {
+                  const parts = window.cart.map(item => {
+                    let part = `${item.qty}x ${item.product.name}`;
+                    const itemEngravings = [];
+                    if (item.product.id === 0 || item.product.id === 1) {
+                      for (let q = 1; q <= item.qty; q++) {
+                        const val = window.engravingsState ? window.engravingsState[`engraving-${item.product.id}-${q}`] : null;
+                        if (val && val.trim() !== '') {
+                          itemEngravings.push(val.trim());
+                        }
+                      }
+                    }
+                    if (itemEngravings.length > 0) {
+                      part += ` (Grav: ${itemEngravings.join(', ')})`;
+                    }
+                    return part;
+                  });
+                  paymentDescription = parts.join(' | ').slice(0, 127);
+                }
+
+                const payload = {
+                  ref: localStorage.getItem('affiliate_ref'),
+                  token: formData.token,
+                  issuer_id: formData.issuer_id,
+                  payment_method_id: formData.payment_method_id,
+                  transaction_amount: getTotal(),
+                  installments: formData.installments || 1,
+                  description: paymentDescription,
+                  engrave_name: window.getAllEngraveNames ? window.getAllEngraveNames() : null,
+                  engrave_photo_base64: window.getAllEngravePhotos ? window.getAllEngravePhotos() : null,
+                  payer: {
+                    email: formData.payer?.email || getVal(FIELD_EMAIL),
+                    first_name: getVal(FIELD_NOME).split(' ')[0],
+                    last_name: getVal(FIELD_NOME).split(' ').slice(1).join(' ') || '-',
+                    identification: {
+                      type: formData.payer?.identification?.type || 'CPF',
+                      number: formData.payer?.identification?.number || getVal(FIELD_CPF).replace(/\D/g, ''),
+                    },
+                    phone: {
+                      area_code: getVal(FIELD_CELULAR).replace(/\D/g, '').slice(0, 2),
+                      number: getVal(FIELD_CELULAR).replace(/\D/g, '').slice(2),
+                    },
+                    address: {
+                      zip_code: getVal(FIELD_CEP).replace(/\D/g, ''),
+                      street_name: getVal(FIELD_RUA),
+                      street_number: parseInt(getVal(FIELD_NUMERO), 10) || 0,
+                      neighborhood: getVal(FIELD_BAIRRO),
+                      complement: getVal('chk-complement'),
+                      city: window.detectedCity || '',
+                      state: window.detectedUf || '',
+                    },
+                  },
+                };
+
+                const res = await fetch(window.WORKER_PAYMENT_URL, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(payload),
+                });
+
+                if (!res.ok) {
+                  const errText = await res.text();
+                  throw new Error('Worker error ' + res.status + ': ' + errText);
+                }
+
+                const data = await res.json();
+                console.log('[MP] Payment response:', data);
+
+                if (data.status === 'approved') {
+                  showFeedback('success', '\u2705 Pagamento aprovado! Obrigado pela compra!');
+                  setTimeout(() => {
+                    window.location.href = '/';
+                  }, 3000);
+                } else if (data.status === 'in_process' || data.status === 'pending') {
+                  if (data.qr_code_base64) {
+                    showPixModal(data.qr_code_base64, data.qr_code, data.id);
+                  } else {
+                    showFeedback('success', '\ud83d\udd50 Pagamento em an\u00e1lise. Você receberá um e-mail em breve.');
+                  }
+                } else {
+                  const motivo = {
+                    cc_rejected_insufficient_amount: 'Saldo insuficiente.',
+                    cc_rejected_bad_filled_security_code: 'CVV incorreto.',
+                    cc_rejected_bad_filled_date: 'Data de validade incorreta.',
+                    cc_rejected_bad_filled_card_number: 'Número do cartão inválido.',
+                    cc_rejected_call_for_authorize: 'Cartão bloqueado. Contate o banco.',
+                    cc_rejected_blacklist: 'Cartão não autorizado.',
+                  }[data.status_detail] || `Pagamento não aprovado (${data.status_detail}). Verifique os dados.`;
+                  showFeedback('error', '\u274c ' + motivo);
+                  return Promise.reject(new Error(motivo)); // Habilita o botao do MP novamente
+                }
+              } catch (err) {
+                console.error('[MP] Erro:', err);
+                showFeedback('error', '\u274c Erro: ' + err.message);
+                return Promise.reject(err);
+              }
+            },
+            onError: (error) => {
+              console.error('[MP] Erro no Brick:', error);
+            }
+          }
+        });
+      }
+
+      // Monta os iframes do MP quando o checkout-screen se torna visivel (classe 'active')
+      const checkoutScreen = document.getElementById('checkout-screen');
+      if (checkoutScreen) {
+        const screenObserver = new MutationObserver((mutations) => {
+          mutations.forEach((m) => {
+            if (m.attributeName === 'class' && checkoutScreen.classList.contains('active')) {
+              setTimeout(() => buildPaymentBrick(), 300);
+            }
+          });
+        });
+        screenObserver.observe(checkoutScreen, { attributes: true });
+      }
+
+      // Permite que o main.js atualize o valor dinamicamente
+      window.updateMercadoPagoAmount = function() {
+        if (brickController) {
+          const total = getTotal();
+          console.log('[MP] Atualizando amount via Brick para:', total);
+          brickController.update({ amount: total }).catch((error) => {
+            console.error('[MP] Erro ao atualizar valor do Brick:', error);
+          });
+        }
+      };
+
+    })();
+    </script>
+
+    <style>
+    /* Abas Pagamento */
+    .payment-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+    .tab-btn { flex: 1; padding: 10px; border: 2px solid #ddd; border-radius: 8px; background: #f8f8f8; font-size: 14px; font-weight: 600; cursor: pointer; transition: all .2s; }
+    .tab-btn.active { border-color: #009EE3; background: #E8F6FE; color: #009EE3; }
+    /* Campos do cartão */
+    .card-fields-wrapper { display: flex; flex-direction: column; gap: 14px; }
+    .field-row label { display: block; font-size: 12px; font-weight: 600; color: #555; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .5px; }
+    .field-row--half { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .mp-iframe-field { height: 44px; border: 1.5px solid #E0E0E0; border-radius: 8px; padding: 0 12px; background: #fff; display: flex; align-items: center; transition: border-color .2s; }
+    .mp-iframe-field:focus-within { border-color: #009EE3; }
+    .mp-text-field, .mp-select { width: 100%; height: 44px; border: 1.5px solid #E0E0E0; border-radius: 8px; padding: 0 12px; font-size: 15px; background: #fff; box-sizing: border-box; outline: none; font-family: inherit; }
+    .mp-text-field:focus, .mp-select:focus { border-color: #009EE3; }
+    .mp-progress { width: 100%; display: none; height: 4px; border-radius: 4px; accent-color: #009EE3; }
+    #btn-finalizar:disabled { opacity: .7; cursor: not-allowed; }
+    .payment-feedback { padding: 12px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; display: none; margin-top: 12px; text-align: center; }
+    .payment-feedback.success { background: #E6F9F0; color: #00A650; border: 1px solid #00A650; display: block; }
+    .payment-feedback.error { background: #FDECEA; color: #CC2B00; border: 1px solid #CC2B00; display: block; }
+    .pix-info { text-align: center; padding: 20px; }
+    
+    /* Modal de Sucesso */
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+    .modal-content { background: #fff; width: 90%; max-width: 400px; border-radius: 16px; padding: 30px 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    </style>
+
+    <!-- MODAL DE SUCESSO -->
+    <div id="success-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content text-center">
+            <div class="success-icon" style="margin-bottom: 15px;">
+                <i class="ph-fill ph-check-circle" style="color: #00A650; font-size: 72px;"></i>
+            </div>
+            <h2 style="color: #333; margin: 0 0 10px 0; font-size: 24px;">Pedido Confirmado!</h2>
+            <p id="success-modal-msg" style="color: #666; font-size: 15px; margin: 0 0 25px 0; line-height: 1.5;">Obrigado pela sua compra. Enviamos os detalhes para o seu e-mail.</p>
+            <button class="primary-btn" onclick="closeSuccessModal()">Voltar para a loja</button>
+        </div>
+    </div>
+
+    <!-- MODAL DO PIX -->
+    <div id="pix-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content text-center">
+            <h2 style="color: #333; margin: 0 0 10px 0; font-size: 24px;">Pague com PIX</h2>
+            <p style="color: #666; font-size: 14px; margin: 0 0 15px 0;">Abra o app do seu banco e escaneie o código abaixo ou copie a chave.</p>
+            
+            <img id="pix-qr-img" src="" alt="QR Code PIX" style="width: 200px; height: 200px; margin: 0 auto 15px auto; display: block; border: 1px solid #eee; border-radius: 8px;">
+            
+            <div style="background: #f8f8f8; padding: 10px; border-radius: 8px; margin-bottom: 20px; word-break: break-all; font-size: 12px; color: #555; text-align: left; position: relative;">
+                <span id="pix-code-text"></span>
+            </div>
+            
+            <button class="primary-btn" id="btn-copy-pix" onclick="copyPixCode()" style="margin-bottom: 10px; background: #009EE3; color: white;">
+                <i class="ph ph-copy"></i> Copiar Código PIX
+            </button>
+            <button class="option-btn" id="btn-check-pix" onclick="checkPixStatus()" style="width: 100%; border-radius: 30px; padding: 14px; margin-bottom: 10px; background: #e0e0e0; font-weight: bold;">Já fiz o PIX</button>
+            <button class="option-btn" onclick="closePixModal()" style="width: 100%; border-radius: 30px; padding: 14px; background: transparent; color: #666; border: none; text-decoration: underline;">Fechar</button>
+        </div>
+    </div>
+    <script>
+        let currentPixCode = '';
+        let currentPixId = '';
+        function showPixModal(base64, copyPaste, paymentId) {
+            document.getElementById('pix-qr-img').src = 'data:image/jpeg;base64,' + base64;
+            document.getElementById('pix-code-text').textContent = copyPaste;
+            currentPixCode = copyPaste;
+            currentPixId = paymentId;
+            document.getElementById('pix-modal').style.display = 'flex';
+        }
+        function closePixModal() {
+            document.getElementById('pix-modal').style.display = 'none';
+            window.location.reload();
+        }
+        function copyPixCode() {
+            navigator.clipboard.writeText(currentPixCode).then(() => {
+                const btn = document.getElementById('btn-copy-pix');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="ph ph-check"></i> Copiado!';
+                btn.style.background = '#00A650';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.background = '#009EE3';
+                }, 2000);
+            });
+        }
+
+        async function checkPixStatus() {
+            const btn = document.getElementById('btn-check-pix');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Verificando...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`${window.WORKER_PAYMENT_URL}?id=${currentPixId}`);
+                if (!res.ok) {
+                    const text = await res.text();
+                    throw new Error(`Worker HTTP ${res.status}: ${text}`);
+                }
+                const data = await res.json();
+                
+                if (data.status === 'approved') {
+                    btn.innerHTML = '<i class="ph-fill ph-check-circle"></i> Pagamento Confirmado!';
+                    btn.style.background = '#00A650';
+                    btn.style.color = '#fff';
+                    
+                    setTimeout(() => {
+                        document.getElementById('pix-modal').style.display = 'none';
+                        showFeedback('success', '✅ Pagamento aprovado! Obrigado pela compra!');
+                        
+                        // Redireciona para a página inicial após 3 segundos
+                        setTimeout(() => window.location.href = '/', 3000);
+                    }, 1500);
+                } else {
+                    alert('O pagamento ainda não foi compensado. Tente novamente em alguns segundos.');
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                console.error("PIX CHECK ERROR:", err);
+                alert('Erro técnico: ' + (err.message || err.toString()));
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+    </script>
+
+    <!-- MODAL DE LIMITE DO WHATSAPP -->
+    <div id="whatsapp-limit-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content text-center" style="text-align: center;">
+            <div class="warning-icon" style="margin-bottom: 15px;">
+                <i class="ph-fill ph-warning" style="color: #E2B13C; font-size: 72px;"></i>
+            </div>
+            <h2 style="color: #333; margin: 0 0 10px 0; font-size: 22px;">Pedido em Lote</h2>
+            <p style="color: #666; font-size: 15px; margin: 0 0 25px 0; line-height: 1.5;">Para compras acima de 10 produtos, entre em contato direto pelo WhatsApp para um atendimento personalizado e condições diferenciadas!</p>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <a href="https://wa.me/5554996385254?text=Ol%C3%A1%2C%20gostaria%20de%20fazer%20um%20pedido%20de%20mais%20de%2010%20produtos%20na%20Adega%20Sul%20%26%20Serra." target="_blank" class="primary-btn" style="text-decoration: none; display: flex; align-items: center; justify-content: center; background-color: #25D366; color: white; box-shadow: none;" onclick="closeWhatsappLimitModal()">Falar no WhatsApp</a>
+                <button class="option-btn" onclick="closeWhatsappLimitModal()" style="width: 100%; border-radius: 30px; padding: 14px;">Fechar</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

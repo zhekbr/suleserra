@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Afiliado - Adega Sul & Serra</title>
+    <link rel="icon" type="image/svg+xml" href="img/logo.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --primary: #000;
+            --white: #fff;
+            --bg-color: #f7f7f9;
+            --text-main: #1a1a1a;
+            --text-secondary: #666;
+            --border-color: #e5e7eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --accent: #61001d; /* Wine color */
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: var(--white);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .brand {
+            font-weight: 700;
+            font-size: 20px;
+            color: var(--primary);
+        }
+
+        .container {
+            flex: 1;
+            padding: 24px;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: 'Outfit', sans-serif;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0,0,0,0.05);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .btn:hover {
+            background: #333;
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-title {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge.warning { background: #fef3c7; color: #d97706; }
+        .badge.success { background: #d1fae5; color: #059669; }
+
+        .link-box {
+            display: flex;
+            align-items: center;
+            background: var(--bg-color);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px dashed var(--border-color);
+            font-family: monospace;
+            font-size: 14px;
+            margin-top: 12px;
+            justify-content: space-between;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: var(--bg-color);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tab {
+            padding: 12px 16px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .card { padding: 16px; overflow-x: auto; }
+            .link-box { flex-direction: column; gap: 12px; align-items: stretch; text-align: center; }
+            .tabs { flex-wrap: wrap; }
+            th, td { white-space: nowrap; }
+            .header { padding: 16px; flex-direction: column; gap: 12px; }
+            #auth-screen { padding-top: 30px; }
+        }
+
+        /* Custom Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            width: 90%;
+            max-width: 420px;
+            transform: scale(0.95) translateY(-10px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- App Configuration - Change to your real Supabase keys later -->
+    <script>
+        const SUPABASE_URL = 'https://pogsxehtdcjyjgwsdqiy.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBvZ3N4ZWh0ZGNqeWpnd3NkcWl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI3NjAzMjMsImV4cCI6MjA5ODMzNjMyM30.KNBxXHBahD3a29iRDJXR_FcgpFSt0xzQur7PuCWDuw0';
+        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        let currentUser = null;
+        let affiliateProfile = null;
+    </script>
+
+    <!-- AUTH SCREEN -->
+    <div id="auth-screen" class="container" style="max-width: 400px; padding-top: 60px;">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h1 class="brand" style="font-size: 28px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                <img src="img/logo.svg" alt="Logo" style="height: 28px; width: auto;">
+                Adega Sul & Serra
+            </h1>
+            <p style="color: var(--text-secondary);">Portal de Afiliados</p>
+        </div>
+
+        <div class="card" id="login-form">
+            <h3 style="margin-top: 0;">Entrar</h3>
+            <div class="form-group">
+                <label>E-mail</label>
+                <input type="email" id="auth-email" placeholder="seu@email.com">
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" id="auth-pass" placeholder="••••••••">
+            </div>
+            <button class="btn" onclick="login()">Entrar</button>
+            <p style="text-align: center; margin-top: 16px; font-size: 14px;">
+                Não tem conta? <a href="#" onclick="toggleAuth('signup')" style="color: var(--primary); font-weight: 600;">Cadastre-se</a>
+            </p>
+        </div>
+
+        <div class="card hidden" id="signup-form">
+            <h3 style="margin-top: 0;">Criar Conta</h3>
+            <div class="form-group">
+                <label>Nome Completo</label>
+                <input type="text" id="reg-name" placeholder="João da Silva">
+            </div>
+            <div class="form-group">
+                <label>Usuário do Instagram</label>
+                <input type="text" id="reg-insta" placeholder="@seu_perfil">
+            </div>
+            <div class="form-group">
+                <label>E-mail</label>
+                <input type="email" id="reg-email" placeholder="seu@email.com">
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" id="reg-pass" placeholder="••••••••">
+            </div>
+            <button class="btn" onclick="signup()">Criar Minha Conta</button>
+            <p style="text-align: center; margin-top: 16px; font-size: 14px;">
+                Já tem conta? <a href="#" onclick="toggleAuth('login')" style="color: var(--primary); font-weight: 600;">Entrar</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- DASHBOARD SCREEN -->
+    <div id="dashboard-screen" class="hidden">
+        <header class="header">
+            <div class="brand" style="display: flex; align-items: center; gap: 8px;">
+                <img src="img/logo.svg" alt="Logo" style="height: 24px; width: auto;">
+                Portal do Afiliado
+            </div>
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <span id="user-greeting" style="font-size: 14px; font-weight: 500;">Olá, Afiliado</span>
+                <button onclick="logout()" style="background: none; border: none; color: var(--danger); font-weight: 600; cursor: pointer;">Sair</button>
+            </div>
+        </header>
+
+        <div class="container">
+            <!-- Alert if not verified -->
+            <div id="alert-unverified" class="card hidden" style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; display: flex; gap: 16px; align-items: flex-start;">
+                <i class="ph-fill ph-warning-circle" style="font-size: 24px; color: #dc2626;"></i>
+                <div>
+                    <h4 style="margin: 0 0 4px 0;">Conta em análise</h4>
+                    <p style="margin: 0; font-size: 14px;">O seu link já está funcionando e contabilizando vendas, mas os saques só serão liberados após a aprovação da nossa equipe.</p>
+                </div>
+            </div>
+
+            <div class="grid" style="margin-bottom: 24px;">
+                <div class="stat-card">
+                    <div class="stat-title">Saldo Disponível (P/ Saque)</div>
+                    <div class="stat-value" style="color: var(--success);" id="stat-available">R$ 0,00</div>
+                    <p style="font-size: 12px; color: var(--text-secondary); margin: 8px 0 0 0;">Vendas maturadas (+7 dias)</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Total Ganho (Histórico)</div>
+                    <div class="stat-value" id="stat-total">R$ 0,00</div>
+                    <p style="font-size: 12px; color: var(--text-secondary); margin: 8px 0 0 0;">Comissão de <span id="stat-commission">15%</span></p>
+                </div>
+                <div class="stat-card" style="background: var(--primary); color: var(--white); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; cursor: pointer;" onclick="requestWithdrawal()">
+                    <i class="ph ph-money" style="font-size: 32px; margin-bottom: 8px;"></i>
+                    <div style="font-weight: 600; font-size: 16px;">Solicitar Saque</div>
+                    <p style="font-size: 12px; margin: 4px 0 0 0; opacity: 0.8;">Mín. R$ 100 | 1x por semana</p>
+                </div>
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <h3 style="margin-top: 0; margin-bottom: 8px;">Seu Link Exclusivo</h3>
+                    <p style="font-size: 14px; color: var(--text-secondary); margin: 0;">Coloque este link na sua bio ou nos seus stories. Toda venda gerada por ele atribuirá sua comissão automaticamente.</p>
+                    <div class="link-box">
+                        <span id="ref-link">https://adegasuleserra.com.br/?ref=...</span>
+                        <button onclick="copyLink()" style="background: var(--primary); color: var(--white); border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 600;">Copiar</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-top: 0; margin-bottom: 8px;">Chave PIX</h3>
+                    <p style="font-size: 14px; color: var(--text-secondary); margin: 0;">Configure sua chave para receber os saques.</p>
+                    <div style="display: flex; gap: 8px; margin-top: 12px;">
+                        <input type="text" id="pix-key-input" placeholder="CPF, Celular, E-mail..." style="flex: 1;">
+                        <button id="save-pix-btn" onclick="savePixKey()" class="btn" style="width: auto;">Salvar</button>
+                    </div>
+                    <p id="pix-lock-msg" style="font-size: 11px; color: var(--danger); margin-top: 8px; display: none;">Sua chave PIX foi vinculada por segurança. Para alterá-la, contate o suporte.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="tabs">
+                    <div class="tab active" onclick="switchTab('orders', this)">Últimas Vendas</div>
+                    <div class="tab" onclick="switchTab('payouts', this)">Histórico de Saques</div>
+                </div>
+
+                <div id="tab-orders">
+                    <table id="orders-table">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Valor da Venda</th>
+                                <th>Sua Comissão</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Loaded via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="tab-payouts" class="hidden">
+                    <table id="payouts-table">
+                        <thead>
+                            <tr>
+                                <th>Data Solicitação</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                                <th>Comprovante</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Loaded via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM MODAL -->
+    <div id="custom-modal" class="modal-overlay">
+        <div class="modal-content card">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                <div id="modal-icon" style="display: none; width: 40px; height: 40px; border-radius: 50%; align-items: center; justify-content: center; font-size: 24px;"></div>
+                <h3 id="modal-title" style="margin: 0; font-size: 20px;"></h3>
+            </div>
+            <p id="modal-message" style="color: var(--text-secondary); margin-bottom: 24px; line-height: 1.5;"></p>
+            
+            <div id="modal-input-container" class="form-group hidden">
+                <input type="number" id="modal-input" placeholder="R$ 0,00" step="0.01" style="font-size: 18px; font-weight: 500;" />
+            </div>
+            
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                <button id="modal-cancel" class="btn hidden" style="background: var(--bg-color); color: var(--text-main); width: auto; padding: 12px 24px; border: 1px solid var(--border-color);">Cancelar</button>
+                <button id="modal-confirm" class="btn" style="width: auto; padding: 12px 24px;">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGIC -->
+    <script>
+        function showModal(title, message, type = 'alert') {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('custom-modal');
+                const titleEl = document.getElementById('modal-title');
+                const messageEl = document.getElementById('modal-message');
+                const inputContainer = document.getElementById('modal-input-container');
+                const inputEl = document.getElementById('modal-input');
+                const cancelBtn = document.getElementById('modal-cancel');
+                const confirmBtn = document.getElementById('modal-confirm');
+                const iconEl = document.getElementById('modal-icon');
+
+                titleEl.textContent = title;
+                messageEl.innerHTML = message.replace(/\n/g, '<br>');
+                
+                inputEl.value = '';
+                
+                // Reset Icon
+                iconEl.style.display = 'none';
+                iconEl.innerHTML = '';
+                iconEl.style.background = 'transparent';
+                iconEl.style.color = 'inherit';
+
+                if (type === 'prompt') {
+                    inputContainer.classList.remove('hidden');
+                    cancelBtn.classList.remove('hidden');
+                    confirmBtn.textContent = 'Confirmar';
+                    
+                    // Add icon for money
+                    iconEl.style.display = 'flex';
+                    iconEl.style.background = '#f0fdf4';
+                    iconEl.style.color = '#16a34a';
+                    iconEl.innerHTML = '<i class="ph ph-currency-circle-dollar"></i>';
+                    
+                    // Focus input after transition
+                    setTimeout(() => inputEl.focus(), 300);
+                } else if (type === 'error') {
+                    inputContainer.classList.add('hidden');
+                    cancelBtn.classList.add('hidden');
+                    confirmBtn.textContent = 'OK';
+                    
+                    iconEl.style.display = 'flex';
+                    iconEl.style.background = '#fef2f2';
+                    iconEl.style.color = '#dc2626';
+                    iconEl.innerHTML = '<i class="ph ph-warning-circle"></i>';
+                } else if (type === 'success') {
+                    inputContainer.classList.add('hidden');
+                    cancelBtn.classList.add('hidden');
+                    confirmBtn.textContent = 'OK';
+                    
+                    iconEl.style.display = 'flex';
+                    iconEl.style.background = '#f0fdf4';
+                    iconEl.style.color = '#16a34a';
+                    iconEl.innerHTML = '<i class="ph ph-check-circle"></i>';
+                } else {
+                    inputContainer.classList.add('hidden');
+                    cancelBtn.classList.add('hidden');
+                    confirmBtn.textContent = 'OK';
+                }
+
+                modal.classList.add('active');
+
+                const cleanup = () => {
+                    modal.classList.remove('active');
+                    confirmBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                };
+
+                confirmBtn.onclick = () => {
+                    const val = type === 'prompt' ? inputEl.value : true;
+                    cleanup();
+                    resolve(val);
+                };
+
+                cancelBtn.onclick = () => {
+                    cleanup();
+                    resolve(null);
+                };
+            });
+        }
+
+        function toggleAuth(type) {
+            document.getElementById('login-form').classList.toggle('hidden', type !== 'login');
+            document.getElementById('signup-form').classList.toggle('hidden', type !== 'signup');
+        }
+
+        async function checkSession() {
+            const { data: { session } } = await client.auth.getSession();
+            if (session) {
+                currentUser = session.user;
+                await loadDashboardData();
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('dashboard-screen').classList.remove('hidden');
+            } else {
+                document.getElementById('auth-screen').classList.remove('hidden');
+                document.getElementById('dashboard-screen').classList.add('hidden');
+            }
+        }
+
+        async function login() {
+            try {
+                const email = document.getElementById('auth-email').value;
+                const password = document.getElementById('auth-pass').value;
+                
+                const { data, error } = await client.auth.signInWithPassword({ email, password });
+                if (error) {
+                    showModal('Erro', error.message, 'error');
+                } else {
+                    checkSession();
+                }
+            } catch (err) {
+                showModal('Erro', 'Erro crítico no login: ' + err.message, 'error');
+            }
+        }
+
+        async function signup() {
+            const name = document.getElementById('reg-name').value;
+            const insta = document.getElementById('reg-insta').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-pass').value;
+
+            if (!name || !insta || !email || !password) return showModal('Atenção', 'Preencha todos os campos!', 'error');
+
+            // Metadata sent to auth hook to generate profile and affiliate record
+            const { data, error } = await client.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: {
+                        full_name: name,
+                        instagram_handle: insta
+                    }
+                }
+            });
+
+            if (error) {
+                showModal('Erro', error.message, 'error');
+            } else {
+                await showModal('Sucesso', 'Conta criada com sucesso! Você já pode entrar.', 'success');
+                toggleAuth('login');
+            }
+        }
+
+        async function logout() {
+            await client.auth.signOut();
+            window.location.reload();
+        }
+
+        async function loadDashboardData() {
+            try {
+                // 1. Fetch Profile/Affiliate Data
+                const { data: profile, error: profileErr } = await client
+                    .from('profiles')
+                    .select('full_name')
+                    .eq('id', currentUser.id)
+                    .single();
+                
+                document.getElementById('user-greeting').innerText = `Olá, ${profile ? profile.full_name : 'Usuário'}`;
+
+            const { data: affiliate } = await client
+                .from('affiliates')
+                .select('*')
+                .eq('id', currentUser.id)
+                .single();
+            
+            affiliateProfile = affiliate;
+
+            if (affiliate) {
+                const domain = window.location.origin;
+                document.getElementById('ref-link').innerText = `${domain}/?ref=${affiliate.referral_code}`;
+                document.getElementById('pix-key-input').value = affiliate.pix_key || '';
+                document.getElementById('stat-total').innerText = `R$ ${parseFloat(affiliate.virtual_balance).toFixed(2).replace('.', ',')}`;
+                document.getElementById('stat-commission').innerText = `${affiliate.commission_rate * 100}%`;
+                
+                // Lock PIX key if already set
+                if (affiliate.pix_key) {
+                    document.getElementById('pix-key-input').disabled = true;
+                    document.getElementById('save-pix-btn').style.display = 'none';
+                    document.getElementById('pix-lock-msg').style.display = 'block';
+                }
+                
+                if (!affiliate.verified) {
+                    document.getElementById('alert-unverified').classList.remove('hidden');
+                } else {
+                    document.getElementById('alert-unverified').classList.add('hidden');
+                }
+            }
+
+            // 2. Fetch Orders (To calculate available balance & populate table)
+            const { data: orders } = await client
+                .from('orders')
+                .select('*')
+                .eq('affiliate_id', currentUser.id)
+                .order('created_at', { ascending: false });
+
+            // 3. Fetch Payouts
+            const { data: payouts } = await client
+                .from('payouts')
+                .select('*')
+                .eq('affiliate_id', currentUser.id)
+                .order('created_at', { ascending: false });
+
+            // Render Orders
+            const tbodyOrders = document.querySelector('#orders-table tbody');
+            tbodyOrders.innerHTML = '';
+            let maturedCommissions = 0;
+            const sevenDaysAgo = new Date();
+            sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+            if (orders) {
+                orders.forEach(o => {
+                    const dt = new Date(o.created_at);
+                    const isPaid = o.status === 'paid';
+                    
+                    // Add to matured commissions if paid and older than 7 days based on paid_at
+                    if (isPaid && o.paid_at) {
+                        const paidDt = new Date(o.paid_at);
+                        if (paidDt <= sevenDaysAgo) {
+                            maturedCommissions += parseFloat(o.commission_earned);
+                        }
+                    }
+
+                    const row = `<tr>
+                        <td>${dt.toLocaleDateString('pt-BR')} ${dt.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'})}</td>
+                        <td>R$ ${parseFloat(o.total_amount).toFixed(2).replace('.', ',')}</td>
+                        <td style="color:var(--success); font-weight:600;">R$ ${parseFloat(o.commission_earned).toFixed(2).replace('.', ',')}</td>
+                        <td><span class="badge ${isPaid ? 'success' : 'warning'}">${o.status.toUpperCase()}</span></td>
+                    </tr>`;
+                    tbodyOrders.innerHTML += row;
+                });
+            }
+
+            // Render Payouts and subtract pending/paid from available
+            const tbodyPayouts = document.querySelector('#payouts-table tbody');
+            tbodyPayouts.innerHTML = '';
+            let spentCommissions = 0;
+
+            if (payouts) {
+                payouts.forEach(p => {
+                    const dt = new Date(p.created_at);
+                    if (p.status === 'pending' || p.status === 'paid') {
+                        spentCommissions += parseFloat(p.amount);
+                    }
+
+                    const badgeClass = p.status === 'paid' ? 'success' : (p.status === 'pending' ? 'warning' : 'danger');
+                    const receipt = p.receipt_url ? `<a href="${p.receipt_url}" target="_blank">Ver PIX</a>` : '-';
+
+                    const row = `<tr>
+                        <td>${dt.toLocaleDateString('pt-BR')}</td>
+                        <td style="font-weight:600;">R$ ${parseFloat(p.amount).toFixed(2).replace('.', ',')}</td>
+                        <td><span class="badge ${badgeClass}">${p.status.toUpperCase()}</span></td>
+                        <td>${receipt}</td>
+                    </tr>`;
+                    tbodyPayouts.innerHTML += row;
+                });
+            }
+
+                // Calculate final available balance
+                const availableBalance = maturedCommissions - spentCommissions;
+                document.getElementById('stat-available').innerText = `R$ ${Math.max(0, availableBalance).toFixed(2).replace('.', ',')}`;
+            } catch (err) {
+                console.error(err);
+                showModal('Erro', 'Erro ao carregar os dados do painel. Verifique o console.', 'error');
+            }
+        }
+
+        async function savePixKey() {
+            const newKey = document.getElementById('pix-key-input').value;
+            if (!newKey) return showModal('Atenção', 'Digite uma chave.', 'error');
+
+            const { error } = await client
+                .from('affiliates')
+                .update({ pix_key: newKey })
+                .eq('id', currentUser.id);
+
+            if (error) {
+                showModal('Erro', 'Erro ao salvar: ' + error.message, 'error');
+            } else {
+                showModal('Sucesso', 'Chave salva com sucesso!', 'success');
+                document.getElementById('pix-key-input').disabled = true;
+                document.getElementById('save-pix-btn').style.display = 'none';
+                document.getElementById('pix-lock-msg').style.display = 'block';
+            }
+        }
+
+        function copyLink() {
+            const link = document.getElementById('ref-link').innerText;
+            navigator.clipboard.writeText(link);
+            showModal('Copiado', 'Link copiado com sucesso!', 'success');
+        }
+
+        function switchTab(tab, btn) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            
+            document.getElementById('tab-orders').classList.toggle('hidden', tab !== 'orders');
+            document.getElementById('tab-payouts').classList.toggle('hidden', tab !== 'payouts');
+        }
+
+        async function requestWithdrawal() {
+            if (!affiliateProfile.verified) {
+                return showModal('Conta em análise', 'Sua conta ainda não foi aprovada pelo administrador para realizar saques. Suas vendas continuam sendo contabilizadas normalmente.', 'error');
+            }
+            if (!affiliateProfile.pix_key) {
+                return showModal('Atenção', 'Você precisa configurar sua Chave PIX primeiro.', 'error');
+            }
+
+            const amountStr = await showModal('Solicitar Saque', 'Qual valor deseja sacar? (Mínimo R$ 100,00)\n\nSeu saldo disponível calculado entrará na sua conta bancária via PIX em até 3 dias úteis.', 'prompt');
+            if (!amountStr) return;
+
+            const amount = parseFloat(amountStr.replace(',', '.'));
+            if (isNaN(amount) || amount < 100) {
+                return showModal('Valor Inválido', 'O saque mínimo é de R$ 100,00.', 'error');
+            }
+
+            // Call the secure RPC function
+            const { data, error } = await client.rpc('request_payout', {
+                p_amount: amount
+            });
+
+            if (error) {
+                showModal('Erro', 'Erro ao solicitar saque: ' + error.message, 'error');
+            } else {
+                await showModal('Sucesso', 'Saque solicitado com sucesso! Você receberá via PIX em até 3 dias úteis.', 'success');
+                await loadDashboardData(); // Refresh UI
+            }
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            checkSession();
+        });
+    </script>
+</body>
+</html>

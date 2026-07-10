@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suporte - Adega Sul & Serra</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .support-content {
+            padding: 20px;
+            color: var(--text-main);
+        }
+        .support-channel {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+            text-decoration: none;
+            color: inherit;
+            border: 1px solid rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .support-channel:active {
+            transform: scale(0.98);
+        }
+        .channel-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .channel-info h3 {
+            font-size: 16px;
+            margin-bottom: 4px;
+            color: var(--text-main);
+        }
+        .channel-info p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+        .faq-section {
+            margin-top: 32px;
+        }
+        .faq-item {
+            margin-bottom: 20px;
+        }
+        .faq-item h4 {
+            font-size: 15px;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+        .faq-item p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <main class="app-container">
+        <section class="screen" style="position: relative; transform: none; opacity: 1; pointer-events: all; overflow-y: auto;">
+            <header class="app-header">
+                <button class="icon-btn bg-white" onclick="window.location.href='index.html'"><i class="ph ph-arrow-left"></i></button>
+                <h1 class="brand-logo" style="font-size:18px;">Suporte</h1>
+                <div style="width: 44px;"></div>
+            </header>
+
+            <div class="support-content">
+                <h1 style="font-size: 24px; margin-bottom: 8px; color: var(--text-main);">Como podemos ajudar?</h1>
+                <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 24px;">Escolha um dos nossos canais de atendimento abaixo. Estamos prontos para te atender.</p>
+
+                <!-- WhatsApp -->
+                <a href="https://wa.me/5554996385254?text=Olá,%20gostaria%20de%20tirar%20dúvidas%20sobre%20um%20pedido." target="_blank" class="support-channel">
+                    <div class="channel-icon" style="background: #E8F8EF; color: #00A650;">
+                        <i class="ph-fill ph-whatsapp-logo"></i>
+                    </div>
+                    <div class="channel-info">
+                        <h3>WhatsApp Suporte</h3>
+                        <p>Atendimento rápido e direto</p>
+                    </div>
+                </a>
+
+                <!-- E-mail -->
+                <a href="mailto:suporte@adegasuleserra.com.br" class="support-channel">
+                    <div class="channel-icon" style="background: #EAF2FD; color: #008BE3;">
+                        <i class="ph-fill ph-envelope"></i>
+                    </div>
+                    <div class="channel-info">
+                        <h3>Fale Conosco por E-mail</h3>
+                        <p>suporte@adegasuleserra.com.br</p>
+                    </div>
+                </a>
+
+                <!-- FAQ -->
+                <div class="faq-section">
+                    <h2 style="font-size: 18px; color: var(--accent); margin-bottom: 16px; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 8px;">Dúvidas Frequentes</h2>
+                    
+                    <div class="faq-item">
+                        <h4>Qual o prazo de envio?</h4>
+                        <p>Seu pedido é enviado em até 24 horas úteis após a confirmação do pagamento. O prazo de entrega depende da sua região e do frete escolhido (PAC ou Sedex).</p>
+                    </div>
+
+                    <div class="faq-item">
+                        <h4>Como funciona a gravação personalizada?</h4>
+                        <p>A gravação a laser na lâmina da faca é um presente nosso (cortesia). Basta preencher o campo opcional diretamente abaixo de cada faca listada no seu carrinho.</p>
+                    </div>
+
+                    <div class="faq-item">
+                        <h4>Posso acompanhar a minha entrega?</h4>
+                        <p>Sim! Assim que o seu pacote for postado, nós enviaremos o código de rastreamento oficial dos Correios diretamente para o seu e-mail e WhatsApp.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

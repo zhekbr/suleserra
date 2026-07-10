@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Adega Sul & Serra</title>
+    <link rel="icon" type="image/svg+xml" href="img/logo.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --primary: #000;
+            --white: #fff;
+            --bg-color: #f3f4f6;
+            --text-main: #111827;
+            --text-secondary: #4b5563;
+            --border-color: #e5e7eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --sidebar: #1f2937;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Basic Login Screen for Admin */
+        #auth-screen {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+            align-items: center;
+            justify-content: center;
+            background: var(--sidebar);
+        }
+        
+        .login-box {
+            background: var(--white);
+            padding: 32px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 360px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            width: 100%;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        /* Dashboard Layout */
+        #dashboard-screen {
+            display: flex;
+            width: 100%;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: var(--sidebar);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            font-weight: 700;
+            font-size: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .nav-item {
+            padding: 16px 24px;
+            color: #d1d5db;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        .content {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .bg-warning { background: #fef3c7; color: #b45309; }
+        .bg-success { background: #d1fae5; color: #047857; }
+        .bg-danger { background: #fee2e2; color: #b91c1c; }
+
+        .hidden { display: none !important; }
+
+        .action-btn {
+            padding: 6px 12px;
+            border-radius: 4px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn-green { background: var(--success); color: white; }
+        .btn-red { background: var(--danger); color: white; }
+        .btn-gray { background: #e5e7eb; color: #374151; }
+        .btn-blue { background: #3b82f6; color: white; }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 100;
+        }
+        .modal-content {
+            background: white; padding: 24px; border-radius: 8px; width: 90%; max-width: 400px; max-height: 90vh; overflow-y: auto;
+        }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text-secondary); }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; font-family: inherit; box-sizing: border-box; }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            #dashboard-screen { flex-direction: column; }
+            .sidebar { width: 100%; flex-direction: row; overflow-x: auto; white-space: nowrap; }
+            .sidebar-header { display: none; }
+            .nav-item { padding: 12px 16px; font-size: 14px; }
+            .content { padding: 16px; }
+            .card { padding: 16px; overflow-x: auto; }
+            th, td { white-space: nowrap; }
+            .login-box { margin: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- App Configuration -->
+    <script>
+        const SUPABASE_URL = 'https://pogsxehtdcjyjgwsdqiy.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBvZ3N4ZWh0ZGNqeWpnd3NkcWl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI3NjAzMjMsImV4cCI6MjA5ODMzNjMyM30.KNBxXHBahD3a29iRDJXR_FcgpFSt0xzQur7PuCWDuw0';
+        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        let currentUser = null;
+    </script>
+
+    <!-- LOGIN -->
+    <div id="auth-screen">
+        <div class="login-box">
+            <h2 style="margin-top: 0; text-align: center;">Acesso Restrito</h2>
+            <p style="text-align: center; color: var(--text-secondary); font-size: 14px; margin-bottom: 24px;">Painel Administrativo</p>
+            <input type="email" id="admin-email" placeholder="E-mail Admin">
+            <input type="password" id="admin-pass" placeholder="Senha">
+            <button class="btn" onclick="login()">Entrar no Sistema</button>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard-screen" class="hidden">
+        <div class="sidebar">
+            <div class="sidebar-header" style="display: flex; align-items: center; gap: 8px;">
+                <img src="img/logo.svg" alt="Logo" style="height: 24px; width: auto;">
+                Adega Admin
+            </div>
+            <div class="nav-item active" onclick="switchNav('payouts', this)">
+                <i class="ph ph-bank"></i> Fila de Saques
+            </div>
+            <div class="nav-item" onclick="switchNav('affiliates', this)">
+                <i class="ph ph-users"></i> Gestão de Afiliados
+            </div>
+            <div class="nav-item" onclick="switchNav('products', this)">
+                <i class="ph ph-package"></i> Produtos & Vitrine
+            </div>
+            <div class="nav-item" onclick="switchNav('reviews', this)">
+                <i class="ph ph-star"></i> Avaliações
+            </div>
+            <div class="nav-item" onclick="switchNav('orders', this)">
+                <i class="ph ph-shopping-cart"></i> Todas as Vendas
+            </div>
+            <div style="flex: 1;"></div>
+            <div class="nav-item" onclick="logout()" style="color: #fca5a5;">
+                <i class="ph ph-sign-out"></i> Sair
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Payouts View -->
+            <div id="view-payouts">
+                <h2 style="margin-top: 0;">Fila de Saques (SLA 3 dias)</h2>
+                <div class="card">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Afiliado</th>
+                                <th>Chave PIX (Mascarada)</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payouts-tbody">
+                            <!-- JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Affiliates View -->
+            <div id="view-affiliates" class="hidden">
+                <h2 style="margin-top: 0;">Afiliados</h2>
+                <div class="card">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Instagram</th>
+                                <th>Link (ref)</th>
+                                <th>Taxa (%)</th>
+                                <th>Aprovado (Verified)</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="affiliates-tbody">
+                            <!-- JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Edit Affiliate Modal -->
+            <div id="edit-affiliate-modal" class="modal-overlay hidden">
+                <div class="modal-content">
+                    <h3 style="margin-top: 0;">Editar Afiliado</h3>
+                    <input type="hidden" id="edit-id">
+                    
+                    <div class="form-group">
+                        <label>Nome Completo</label>
+                        <input type="text" id="edit-name">
+                    </div>
+                    <div class="form-group">
+                        <label>Usuário do Instagram</label>
+                        <input type="text" id="edit-insta">
+                    </div>
+                    <div class="form-group">
+                        <label>Código de Referência</label>
+                        <input type="text" id="edit-ref">
+                    </div>
+                    <div class="form-group">
+                        <label>Chave PIX</label>
+                        <input type="text" id="edit-pix">
+                    </div>
+                    <div class="form-group">
+                        <label>Taxa de Comissão (%)</label>
+                        <input type="number" id="edit-rate" step="1" min="0" max="100">
+                    </div>
+                    
+                    <div style="display: flex; gap: 8px; margin-top: 24px;">
+                        <button class="btn" style="flex: 1;" onclick="saveAffiliateChanges()">Salvar</button>
+                        <button class="btn btn-gray" style="flex: 1;" onclick="closeEditModal()">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders View -->
+            <div id="view-orders" class="hidden">
+                <h2 style="margin-top: 0;">Todas as Vendas</h2>
+                <div class="card">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID / Data</th>
+                                <th>Cliente / Contato</th>
+                                <th>Endereço de Entrega</th>
+                                <th>Pedido</th>
+                                <th>Status</th>
+                                <th>Afiliado / Alertas</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-tbody">
+                            <!-- JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- Products View -->
+            <div id="view-products" class="hidden">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h2 style="margin: 0;">Produtos & Vitrine</h2>
+                    <button class="btn btn-blue" style="width: auto; padding: 10px 20px;" onclick="openProductModal()">+ Novo Produto</button>
+                </div>
+                <div class="card">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Capa</th>
+                                <th>Nome</th>
+                                <th>Preço</th>
+                                <th>Status</th>
+                                <th>Destaque</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-tbody">
+                            <!-- JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Product Modal -->
+            <div id="product-modal" class="modal-overlay hidden">
+                <div class="modal-content" style="max-width: 600px;">
+                    <h3 id="product-modal-title" style="margin-top: 0;">Novo Produto</h3>
+                    <input type="hidden" id="prod-id">
+                    
+                    <div class="form-group">
+                        <label>Nome do Produto</label>
+                        <input type="text" id="prod-name" required>
+                    </div>
+                    
+                    <div style="display: flex; gap: 16px;">
+                        <div class="form-group" style="flex: 1;">
+                            <label>Preço Atual (R$)</label>
+                            <input type="text" id="prod-price" placeholder="Ex: 169,90" required>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label>Preço Antigo (Opcional)</label>
+                            <input type="text" id="prod-old-price" placeholder="Ex: 389,00">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label>Tag de Desconto</label>
+                            <input type="text" id="prod-discount" placeholder="Ex: 56% off">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Detalhes Técnicos</label>
+                        <textarea id="prod-details" rows="3" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; font-family: inherit; resize: vertical;"></textarea>
+                    </div>
+
+                    <div style="display: flex; gap: 24px; margin-bottom: 16px;">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px;">
+                            <input type="checkbox" id="prod-active" checked> Produto Ativo no site
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px;">
+                            <input type="checkbox" id="prod-highlight"> Produto Destaque (Topo)
+                        </label>
+                    </div>
+
+                    <div class="form-group" style="border: 1px solid var(--border-color); padding: 12px; border-radius: 6px; margin-bottom: 16px; background: rgba(0,0,0,0.01);">
+                        <label style="margin-bottom: 8px; font-weight: 600;">Variações do Produto (Ex: Opções de Cabo)</label>
+                        <div id="variants-container" style="display: flex; flex-direction: column; gap: 8px;">
+                            <!-- Variants injected here -->
+                        </div>
+                        <button type="button" class="btn btn-blue" style="width: auto; padding: 6px 12px; font-size: 12px; margin-top: 8px;" onclick="addVariantInput()">+ Adicionar Variação</button>
+                    </div>
+
+                    <div class="form-group" id="existing-images-group" style="display: none; border: 1px dashed var(--border-color); padding: 12px; border-radius: 6px; margin-bottom: 16px;">
+                        <label style="margin-bottom: 8px; font-weight: 600;">Imagens Atuais do Produto</label>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 12px;">Os números nas fotos representam o "Índice da Foto" usado nas Variações.</p>
+                        <div id="existing-images-container" style="display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px;">
+                            <!-- Images injected here -->
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Imagem Principal (Capa)</label>
+                        <input type="file" id="prod-image-upload" accept="image/webp, image/jpeg, image/png">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Fotos da Galeria (Selecione várias)</label>
+                        <input type="file" id="prod-gallery-upload" accept="image/webp, image/jpeg, image/png" multiple>
+                        <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Estas fotos aparecerão no carrossel dentro da página do produto. Dica: Segure o dedo (ou Ctrl) para selecionar várias.</p>
+                    </div>
+                    
+                    <div style="display: flex; gap: 8px; margin-top: 24px;">
+                        <button class="btn" style="flex: 1;" onclick="saveProduct()">Salvar Produto</button>
+                        <button class="btn btn-gray" style="flex: 1;" onclick="closeProductModal()">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reviews View -->
+            <div id="view-reviews" class="hidden">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h2 style="margin: 0;">Gestão de Avaliações</h2>
+                    <button class="btn btn-blue" style="width: auto; padding: 10px 20px;" onclick="openReviewModal()">+ Nova Avaliação</button>
+                </div>
+                <div class="card">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th>Cliente</th>
+                                <th>Nota</th>
+                                <th>Data</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reviews-tbody">
+                            <!-- JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Review Modal -->
+            <div id="review-modal" class="modal-overlay hidden">
+                <div class="modal-content" style="max-width: 500px;">
+                    <h3 style="margin-top: 0;">Nova Avaliação</h3>
+                    <input type="hidden" id="rev-id">
+                    
+                    <div class="form-group">
+                        <label>Vincular ao Produto</label>
+                        <select id="rev-product-id" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; font-family: inherit;">
+                            <!-- Injected dynamically -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Nome do Cliente</label>
+                        <input type="text" id="rev-name" placeholder="Ex: João Silva" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Nota (Estrelas)</label>
+                        <select id="rev-rating" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; font-family: inherit;">
+                            <option value="5">5 Estrelas</option>
+                            <option value="4">4 Estrelas</option>
+                            <option value="3">3 Estrelas</option>
+                            <option value="2">2 Estrelas</option>
+                            <option value="1">1 Estrela</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Texto da Avaliação</label>
+                        <textarea id="rev-text" rows="4" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; font-family: inherit; resize: vertical; box-sizing: border-box;" required placeholder="Escreva o que o cliente achou..."></textarea>
+                    </div>
+                    
+                    <div style="display: flex; gap: 8px; margin-top: 24px;">
+                        <button class="btn" style="flex: 1;" onclick="saveReview()">Salvar Avaliação</button>
+                        <button class="btn btn-gray" style="flex: 1;" onclick="closeReviewModal()">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- LOGIC -->
+    <script>
+        async function checkSession() {
+            const { data: { session } } = await client.auth.getSession();
+            if (session) {
+                // Check if user is actually admin
+                const { data: profile } = await client
+                    .from('profiles')
+                    .select('role')
+                    .eq('id', session.user.id)
+                    .single();
+
+                if (profile && profile.role === 'admin') {
+                    currentUser = session.user;
+                    document.getElementById('auth-screen').classList.add('hidden');
+                    document.getElementById('dashboard-screen').classList.remove('hidden');
+                    loadData();
+                } else {
+                    alert('Acesso negado. Esta conta não é administradora.');
+                    await client.auth.signOut();
+                }
+            }
+        }
+
+        async function login() {
+            try {
+                const email = document.getElementById('admin-email').value;
+                const password = document.getElementById('admin-pass').value;
+                const { error } = await client.auth.signInWithPassword({ email, password });
+                if (error) {
+                    alert('Erro: ' + error.message);
+                } else {
+                    checkSession();
+                }
+            } catch (err) {
+                alert('Erro crítico no login: ' + err.message);
+            }
+        }
+
+        async function logout() {
+            await client.auth.signOut();
+            window.location.reload();
+        }
+
+        function switchNav(view, el) {
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
+            
+            document.getElementById('view-payouts').classList.add('hidden');
+            document.getElementById('view-affiliates').classList.add('hidden');
+            document.getElementById('view-orders').classList.add('hidden');
+            document.getElementById('view-products').classList.add('hidden');
+            document.getElementById('view-reviews').classList.add('hidden');
+            
+            document.getElementById(`view-${view}`).classList.remove('hidden');
+            loadData(); // refresh data on tab switch
+        }
+
+        // Masking Function (LGPD)
+        function maskPixKey(key) {
+            if (!key) return 'Não cadastrada';
+            if (key.includes('@')) {
+                // Email: j***@gmail.com
+                const parts = key.split('@');
+                return parts[0].charAt(0) + '***@' + parts[1];
+            } else if (key.length === 11 && !isNaN(key)) {
+                // CPF: ***.123.456-**
+                return '***.' + key.substring(3, 6) + '.' + key.substring(6, 9) + '-**';
+            } else if (key.length >= 10 && !isNaN(key)) {
+                // Phone: ** *****-1234
+                return '** *****-' + key.substring(key.length - 4);
+            }
+            // Fallback random key
+            return key.substring(0, 4) + '...' + key.substring(key.length - 4);
+        }
+
+        async function loadData() {
+            try {
+                // Load Payouts
+                const { data: payouts } = await client
+                    .from('payouts')
+                    .select(`
+                        *,
+                        affiliates ( pix_key ),
+                        profiles ( full_name )
+                    `)
+                    .order('created_at', { ascending: false });
+
+                const pBody = document.getElementById('payouts-tbody');
+                pBody.innerHTML = '';
+                if (payouts) {
+                    payouts.forEach(p => {
+                        const dt = new Date(p.created_at).toLocaleDateString('pt-BR');
+                        const name = p.profiles?.full_name || 'Desconhecido';
+                        const rawPix = p.affiliates?.pix_key || '';
+                        const maskedPix = maskPixKey(rawPix);
+                        
+                        let badgeClass = 'bg-warning';
+                        if (p.status === 'paid') badgeClass = 'bg-success';
+                        if (p.status === 'rejected') badgeClass = 'bg-danger';
+
+                        let actions = '';
+                        if (p.status === 'pending') {
+                            actions = `
+                                <button class="action-btn btn-green" onclick="processPayment('${p.id}', '${rawPix}')">Processar</button>
+                                <button class="action-btn btn-red" onclick="rejectPayment('${p.id}')">Rejeitar</button>
+                            `;
+                        }
+
+                        pBody.innerHTML += `
+                            <tr>
+                                <td>${dt}</td>
+                                <td>${name}</td>
+                                <td>${maskedPix}</td>
+                                <td style="font-weight:600;">R$ ${p.amount}</td>
+                                <td><span class="badge ${badgeClass}">${p.status.toUpperCase()}</span></td>
+                                <td>${actions}</td>
+                            </tr>
+                        `;
+                    });
+                }
+
+                // Load Affiliates
+                const { data: affiliates } = await client
+                    .from('affiliates')
+                    .select(`*, profiles(full_name)`)
+                    .order('created_at', { ascending: false });
+                
+                window.allAffiliates = affiliates;
+
+                const aBody = document.getElementById('affiliates-tbody');
+                aBody.innerHTML = '';
+                if (affiliates) {
+                    affiliates.forEach(a => {
+                        const name = a.profiles?.full_name || 'N/A';
+                        const verifiedHtml = a.verified 
+                            ? `<span class="badge bg-success">SIM</span>` 
+                            : `<span class="badge bg-danger">NÃO</span>`;
+                        
+                        let actions = '';
+                        if (!a.verified) {
+                            actions += `<button class="action-btn btn-green" onclick="verifyAffiliate('${a.id}', true)">Aprovar</button>`;
+                        } else {
+                            actions += `<button class="action-btn btn-gray" onclick="verifyAffiliate('${a.id}', false)">Revogar</button>`;
+                        }
+                        actions += ` <button class="action-btn btn-blue" style="margin-left: 4px;" onclick="openEditModal('${a.id}')">Editar</button>`;
+
+                        aBody.innerHTML += `
+                            <tr>
+                                <td>${name}</td>
+                                <td>@${a.instagram_handle}</td>
+                                <td style="font-family:monospace;">${a.referral_code}</td>
+                                <td>${a.commission_rate * 100}%</td>
+                                <td>${verifiedHtml}</td>
+                                <td>${actions}</td>
+                            </tr>
+                        `;
+                    });
+                }
+
+                // Load Orders
+                const { data: orders } = await client
+                    .from('orders')
+                    .select(`
+                        *,
+                        affiliates (
+                            profiles ( full_name, auth_email:id ) 
+                        )
+                    `)
+                    .order('created_at', { ascending: false });
+
+                const oBody = document.getElementById('orders-tbody');
+                oBody.innerHTML = '';
+                if (orders) {
+                    orders.forEach(o => {
+                        const affName = o.affiliates?.profiles?.full_name || '-';
+                        const isSelfReferral = o.affiliates && o.customer_name.toLowerCase().includes(affName.split(' ')[0].toLowerCase());
+                        const alertHtml = isSelfReferral ? `<span class="badge bg-warning" title="Nome do cliente parece com o do afiliado">⚠️ Possível Autoindicação</span>` : '-';
+
+                        let badgeClass = 'bg-warning';
+                        if (o.status === 'paid') badgeClass = 'bg-success';
+                        if (o.status === 'canceled' || o.status === 'refunded') badgeClass = 'bg-danger';
+
+                        oBody.innerHTML += `
+                            <tr>
+                                <td style="font-size:11px;">
+                                    <strong>${o.id.split('-')[0]}</strong><br>
+                                    <span style="color:#666;">${new Date(o.created_at).toLocaleDateString('pt-BR')}</span>
+                                </td>
+                                <td style="font-size:12px;">
+                                    <strong>${o.customer_name}</strong><br>
+                                    <span style="color:#666;">${o.customer_email}</span><br>
+                                    CPF: ${o.customer_cpf || '-'}<br>
+                                    Tel: ${o.customer_phone || '-'}
+                                </td>
+                                <td style="font-size:12px; max-width:250px;">
+                                    ${o.shipping_address ? `
+                                        ${o.shipping_address}${o.shipping_complement ? ' - ' + o.shipping_complement : ''}<br>
+                                        ${o.shipping_neighborhood}, ${o.shipping_city} - ${o.shipping_state}<br>
+                                        CEP: ${o.shipping_zip}
+                                    ` : '<span style="color:#999;">Retirada / Não informado</span>'}
+                                </td>
+                                <td>
+                                    <strong>R$ ${o.total_amount}</strong><br>
+                                    <small style="color:#666;">${(o.payment_method || '').toUpperCase()}</small>
+                                    ${o.engrave_name ? `<br><div style="margin-top:4px; padding:4px 8px; background:rgba(0,0,0,0.05); border-radius:4px; font-size:11px;">
+                                        <strong>Gravação:</strong> ${o.engrave_name}
+                                        ${o.engrave_photo_url ? `<br><a href="${o.engrave_photo_url}" target="_blank" style="color:var(--accent); text-decoration:none; display:inline-flex; align-items:center; gap:2px; margin-top:2px;"><i class="ph ph-image"></i> Ver Foto</a>` : ''}
+                                    </div>` : ''}
+                                </td>
+                                <td><span class="badge ${badgeClass}">${(o.status || 'Pendente').toUpperCase()}</span></td>
+                                <td style="font-size:12px;">
+                                    ${affName !== '-' ? `
+                                        <strong>${affName}</strong><br>
+                                        Comissão: R$ ${o.commission_earned}<br>
+                                        ${alertHtml !== '-' ? alertHtml : ''}
+                                    ` : '-'}
+                                </td>
+                            </tr>
+                        `;
+                    });
+                }
+
+                // Load Products
+                if (!document.getElementById('view-products').classList.contains('hidden')) {
+                    const { data: products } = await client
+                        .from('products')
+                        .select(`*, product_images(id, image_url, is_cover)`)
+                        .order('created_at', { ascending: false });
+                    
+                    window.allProducts = products;
+
+                    const pBody = document.getElementById('products-tbody');
+                    pBody.innerHTML = '';
+                    if (products) {
+                        products.forEach(p => {
+                            const cover = p.product_images?.find(img => img.is_cover)?.image_url || 'https://via.placeholder.com/40';
+                            const statusHtml = p.active ? `<span class="badge bg-success">Ativo</span>` : `<span class="badge bg-danger">Inativo</span>`;
+                            const hlHtml = p.is_highlight ? `<i class="ph-fill ph-star" style="color:var(--warning);"></i>` : '-';
+
+                            pBody.innerHTML += `
+                                <tr>
+                                    <td><img src="${cover}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;"></td>
+                                    <td>${p.name}</td>
+                                    <td>R$ ${p.price}</td>
+                                    <td>${statusHtml}</td>
+                                    <td style="text-align: center;">${hlHtml}</td>
+                                    <td>
+                                        <button class="action-btn btn-blue" onclick="openProductModal('${p.id}')">Editar</button>
+                                        <button class="action-btn btn-red" onclick="deleteProduct('${p.id}')">Excluir</button>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                    }
+                }
+
+                // Load Reviews
+                if (!document.getElementById('view-reviews').classList.contains('hidden')) {
+                    const { data: reviews } = await client
+                        .from('product_reviews')
+                        .select(`*, products(name)`)
+                        .order('created_at', { ascending: false });
+                    
+                    const rBody = document.getElementById('reviews-tbody');
+                    rBody.innerHTML = '';
+                    if (reviews) {
+                        reviews.forEach(r => {
+                            const date = new Date(r.created_at).toLocaleDateString('pt-BR');
+                            let stars = '';
+                            for(let i=0; i<r.rating; i++) stars += '<i class="ph-fill ph-star" style="color:#FFB800;"></i>';
+                            rBody.innerHTML += `
+                                <tr>
+                                    <td>${r.products?.name || 'Desconhecido'}</td>
+                                    <td>${r.reviewer_name}</td>
+                                    <td>${stars}</td>
+                                    <td>${date}</td>
+                                    <td>
+                                        <button class="action-btn btn-red" onclick="deleteReview('${r.id}')">Excluir</button>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                    }
+                }
+
+            } catch (err) {
+                console.error(err);
+                alert('Erro ao carregar o dashboard Admin. Verifique o console.');
+            }
+        }
+
+        async function verifyAffiliate(id, status) {
+            if (!confirm(`Deseja ${status ? 'aprovar' : 'revogar'} este afiliado?`)) return;
+            const { error } = await client.from('affiliates').update({ verified: status }).eq('id', id);
+            if (error) alert(error.message);
+            else loadData();
+        }
+
+        async function processPayment(id, fullPixKey) {
+            // LGPD: Reveals PIX key only to the admin right before payment
+            const confirmed = confirm(`ATENÇÃO: Realize a transferência PIX bancária agora.\n\nChave PIX Destino:\n${fullPixKey}\n\nApós confirmar o pagamento no banco, clique em OK para dar baixa no sistema.`);
+            if (!confirmed) return;
+
+            const url = prompt('Cole aqui a URL do comprovante (opcional):');
+
+            const { error } = await client.from('payouts').update({ 
+                status: 'paid',
+                paid_at: new Date().toISOString(),
+                receipt_url: url || null
+            }).eq('id', id);
+
+            if (error) alert(error.message);
+            else loadData();
+        }
+
+        async function rejectPayment(id) {
+            if (!confirm('Deseja rejeitar este saque? (A comissão voltará a ficar disponível para o afiliado na próxima checagem dinâmica)')) return;
+            
+            const { error } = await client.from('payouts').update({ 
+                status: 'rejected' 
+            }).eq('id', id);
+
+            if (error) alert(error.message);
+            else loadData();
+        }
+
+        function openEditModal(id) {
+            const aff = window.allAffiliates?.find(a => a.id === id);
+            if (!aff) return;
+            
+            document.getElementById('edit-id').value = aff.id;
+            document.getElementById('edit-name').value = aff.profiles?.full_name || '';
+            document.getElementById('edit-insta').value = aff.instagram_handle || '';
+            document.getElementById('edit-ref').value = aff.referral_code || '';
+            document.getElementById('edit-pix').value = aff.pix_key || '';
+            document.getElementById('edit-rate').value = (aff.commission_rate * 100).toFixed(0);
+            
+            document.getElementById('edit-affiliate-modal').classList.remove('hidden');
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-affiliate-modal').classList.add('hidden');
+        }
+
+        async function saveAffiliateChanges() {
+            const id = document.getElementById('edit-id').value;
+            const name = document.getElementById('edit-name').value;
+            const insta = document.getElementById('edit-insta').value;
+            const ref = document.getElementById('edit-ref').value;
+            const pix = document.getElementById('edit-pix').value;
+            const rate = parseFloat(document.getElementById('edit-rate').value) / 100;
+
+            // Update profiles
+            const { error: profileErr } = await client.from('profiles').update({ full_name: name }).eq('id', id);
+            if (profileErr) { alert('Erro ao atualizar Perfil: ' + profileErr.message); return; }
+
+            // Update affiliates
+            const { error: affErr } = await client.from('affiliates').update({
+                instagram_handle: insta,
+                referral_code: ref,
+                pix_key: pix,
+                commission_rate: rate
+            }).eq('id', id);
+
+            if (affErr) { alert('Erro ao atualizar Afiliado: ' + affErr.message); return; }
+
+            alert('Afiliado atualizado com sucesso!');
+            closeEditModal();
+            loadData();
+        }
+
+        // --- PRODUCT CRUD --- //
+        function openProductModal(id = null) {
+            document.getElementById('prod-id').value = '';
+            document.getElementById('prod-name').value = '';
+            document.getElementById('prod-price').value = '';
+            document.getElementById('prod-old-price').value = '';
+            document.getElementById('prod-discount').value = '';
+            document.getElementById('prod-details').value = '';
+            document.getElementById('prod-active').checked = true;
+            document.getElementById('prod-highlight').checked = false;
+            document.getElementById('prod-image-upload').value = '';
+            document.getElementById('prod-gallery-upload').value = '';
+            document.getElementById('variants-container').innerHTML = '';
+            document.getElementById('existing-images-group').style.display = 'none';
+            document.getElementById('existing-images-container').innerHTML = '';
+            
+            document.getElementById('product-modal-title').innerText = id ? 'Editar Produto' : 'Novo Produto';
+
+            if (id) {
+                const p = window.allProducts?.find(x => x.id == id);
+                if (p) {
+                    document.getElementById('prod-id').value = p.id;
+                    document.getElementById('prod-name').value = p.name;
+                    document.getElementById('prod-price').value = p.price;
+                    document.getElementById('prod-old-price').value = p.old_price || '';
+                    document.getElementById('prod-discount').value = p.discount || '';
+                    document.getElementById('prod-details').value = p.technical_details || '';
+                    document.getElementById('prod-active').checked = p.active;
+                    document.getElementById('prod-highlight').checked = p.is_highlight;
+                    
+                    if (p.variants && Array.isArray(p.variants)) {
+                        p.variants.forEach(v => addVariantInput(v.name, v.imageIndex));
+                    }
+                    
+                    if (p.product_images && p.product_images.length > 0) {
+                        document.getElementById('existing-images-group').style.display = 'block';
+                        const imgContainer = document.getElementById('existing-images-container');
+                        
+                        // Sort so cover is always index 0
+                        const sortedImages = [...p.product_images].sort((a, b) => {
+                            if (a.is_cover) return -1;
+                            if (b.is_cover) return 1;
+                            return 0;
+                        });
+                        
+                        sortedImages.forEach((img, idx) => {
+                            imgContainer.innerHTML += `
+                                <div style="position: relative; flex-shrink: 0; width: 80px; height: 80px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border-color);">
+                                    <img src="${img.image_url}" style="width: 100%; height: 100%; object-fit: cover;">
+                                    <div style="position: absolute; top: 4px; left: 4px; background: rgba(0,0,0,0.7); color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold;">
+                                        ${idx}
+                                    </div>
+                                    <button type="button" onclick="deleteProductImage('${img.id}', this)" style="position: absolute; top: 4px; right: 4px; background: #dc2626; color: white; border: none; border-radius: 4px; width: 24px; height: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                                        <i class="ph ph-trash"></i>
+                                    </button>
+                                </div>
+                            `;
+                        });
+                    }
+                }
+            }
+            document.getElementById('product-modal').classList.remove('hidden');
+        }
+
+        async function deleteProductImage(imageId, btnElement) {
+            if (!confirm('Deseja realmente excluir esta imagem? A ação não pode ser desfeita.')) return;
+            
+            // Delete from database
+            const { error } = await client.from('product_images').delete().eq('id', imageId);
+            
+            if (error) {
+                alert('Erro ao excluir imagem: ' + error.message);
+                return;
+            }
+            
+            // Remove from UI
+            if (btnElement && btnElement.parentElement) {
+                btnElement.parentElement.remove();
+            }
+            
+            // Reload data in background to update table thumbnail if it was the cover
+            loadData();
+        }
+
+        function addVariantInput(name = '', imageIndex = 0) {
+            const container = document.getElementById('variants-container');
+            const row = document.createElement('div');
+            row.style.display = 'flex';
+            row.style.gap = '8px';
+            row.innerHTML = `
+                <input type="text" class="var-name" placeholder="Nome da variação (Ex: Osso Bovino)" value="${name}" style="flex: 2; padding: 6px 10px; font-size: 13px; border: 1px solid var(--border-color); border-radius: 4px;">
+                <input type="number" class="var-img-idx" placeholder="Índice da Foto (0=Primeira)" value="${imageIndex}" min="0" style="flex: 1; padding: 6px 10px; font-size: 13px; border: 1px solid var(--border-color); border-radius: 4px;">
+                <button type="button" onclick="this.parentElement.remove()" style="padding: 6px 10px; background: #fee2e2; color: #dc2626; border: none; border-radius: 4px; cursor: pointer;"><i class="ph ph-trash"></i></button>
+            `;
+            container.appendChild(row);
+        }
+
+        function closeProductModal() {
+            document.getElementById('product-modal').classList.add('hidden');
+        }
+
+        async function saveProduct() {
+            const id = document.getElementById('prod-id').value;
+            const name = document.getElementById('prod-name').value;
+            const price = document.getElementById('prod-price').value;
+            const old_price = document.getElementById('prod-old-price').value || null;
+            const discount = document.getElementById('prod-discount').value || null;
+            const details = document.getElementById('prod-details').value;
+            const active = document.getElementById('prod-active').checked;
+            const is_highlight = document.getElementById('prod-highlight').checked;
+            
+            // Collect variants
+            const variants = [];
+            const varRows = document.querySelectorAll('#variants-container > div');
+            varRows.forEach(row => {
+                const vName = row.querySelector('.var-name').value.trim();
+                const vIdx = parseInt(row.querySelector('.var-img-idx').value) || 0;
+                if (vName) {
+                    variants.push({ name: vName, imageIndex: vIdx });
+                }
+            });
+            
+            if (!name || !price) return alert('Nome e Preço são obrigatórios!');
+
+            const productData = {
+                name, price, old_price, discount, technical_details: details, active, is_highlight, variants
+            };
+
+            let productId = id;
+
+            // Save to DB
+            if (id) {
+                const { error } = await client.from('products').update(productData).eq('id', id);
+                if (error) return alert('Erro ao atualizar: ' + error.message);
+            } else {
+                const { data, error } = await client.from('products').insert([productData]).select();
+                if (error) return alert('Erro ao criar: ' + error.message);
+                productId = data[0].id;
+            }
+
+            // Handle COVER image upload if selected
+            const fileInput = document.getElementById('prod-image-upload');
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                const fileExt = file.name.split('.').pop();
+                const fileName = `cover_${Math.random().toString(36).substring(2)}_${Date.now()}.${fileExt}`;
+                const filePath = `covers/${fileName}`;
+
+                const { error: uploadError } = await client.storage.from('product-images').upload(filePath, file);
+                
+                if (uploadError) {
+                    alert('Erro ao fazer upload da capa: ' + uploadError.message);
+                } else {
+                    const { data: publicUrlData } = client.storage.from('product-images').getPublicUrl(filePath);
+                    const imageUrl = publicUrlData.publicUrl;
+
+                    // Remove old cover
+                    await client.from('product_images').delete().eq('product_id', productId).eq('is_cover', true);
+                    
+                    await client.from('product_images').insert([{
+                        product_id: productId,
+                        image_url: imageUrl,
+                        is_cover: true
+                    }]);
+                }
+            }
+
+            // Handle GALLERY images upload if selected
+            const galleryInput = document.getElementById('prod-gallery-upload');
+            if (galleryInput.files.length > 0) {
+                // Delete old gallery images if replacing
+                await client.from('product_images').delete().eq('product_id', productId).eq('is_cover', false);
+
+                for (let i = 0; i < galleryInput.files.length; i++) {
+                    const file = galleryInput.files[i];
+                    const fileExt = file.name.split('.').pop();
+                    const fileName = `gallery_${Math.random().toString(36).substring(2)}_${Date.now()}.${fileExt}`;
+                    const filePath = `gallery/${fileName}`;
+
+                    const { error: uploadError } = await client.storage.from('product-images').upload(filePath, file);
+                    
+                    if (!uploadError) {
+                        const { data: publicUrlData } = client.storage.from('product-images').getPublicUrl(filePath);
+                        await client.from('product_images').insert([{
+                            product_id: productId,
+                            image_url: publicUrlData.publicUrl,
+                            is_cover: false,
+                            display_order: i
+                        }]);
+                    }
+                }
+            }
+
+            alert('Produto salvo com sucesso!');
+            closeProductModal();
+            loadData();
+        }
+
+        async function deleteProduct(id) {
+            if (!confirm('ATENÇÃO: Deseja mesmo EXCLUIR este produto? A ação não pode ser desfeita.')) return;
+            const { error } = await client.from('products').delete().eq('id', id);
+            if (error) alert('Erro ao excluir: ' + error.message);
+            else loadData();
+        }
+
+        function openReviewModal() {
+            document.getElementById('rev-id').value = '';
+            document.getElementById('rev-name').value = '';
+            document.getElementById('rev-text').value = '';
+            document.getElementById('rev-rating').value = '5';
+            
+            const prodSelect = document.getElementById('rev-product-id');
+            prodSelect.innerHTML = '';
+            if (window.allProducts) {
+                window.allProducts.forEach(p => {
+                    prodSelect.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+                });
+            } else {
+                // If allProducts is not loaded yet, fetch it
+                client.from('products').select('id, name').then(({data}) => {
+                    if(data) {
+                        data.forEach(p => {
+                            prodSelect.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+                        });
+                    }
+                });
+            }
+            
+            document.getElementById('review-modal').classList.remove('hidden');
+        }
+
+        function closeReviewModal() {
+            document.getElementById('review-modal').classList.add('hidden');
+        }
+
+        async function saveReview() {
+            const product_id = document.getElementById('rev-product-id').value;
+            const reviewer_name = document.getElementById('rev-name').value;
+            const review_text = document.getElementById('rev-text').value;
+            const rating = parseInt(document.getElementById('rev-rating').value);
+
+            if (!product_id || !reviewer_name || !review_text) return alert('Preencha todos os campos!');
+
+            const { error } = await client.from('product_reviews').insert([{
+                product_id, reviewer_name, review_text, rating
+            }]);
+
+            if (error) return alert('Erro ao salvar avaliação: ' + error.message);
+
+            alert('Avaliação salva com sucesso!');
+            closeReviewModal();
+            loadData();
+        }
+
+        async function deleteReview(id) {
+            if (!confirm('Deseja realmente excluir esta avaliação?')) return;
+            const { error } = await client.from('product_reviews').delete().eq('id', id);
+            if (error) alert('Erro ao excluir: ' + error.message);
+            else loadData();
+        }
+
+        document.addEventListener('DOMContentLoaded', checkSession);
+    </script>
+</body>
+</html>
+
+<!-- Forcing CF Cache Bust -->

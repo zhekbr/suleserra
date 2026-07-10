@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://adegasuleserra.com.br/sitemap.xml

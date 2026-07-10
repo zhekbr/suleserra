@@ -1,0 +1,564 @@
+<!-- ============================================================
+  ADEGA SULESERRA — MercadoPago CheckoutTransparente
+  INSTRUÇÕES: Veja os comentários "PASSO X" para saber
+  onde exatamente colar cada bloco no seu index.html
+  ============================================================ -->
+
+
+<!-- ========================
+  PASSO 1: Adicionar no <head>
+  Importa o SDK do MercadoPago
+  ======================== -->
+<script src="https://sdk.mercadopago.com/js/v2"></script>
+
+
+<!-- ========================
+  PASSO 2: Adicionar UM campo de email ao bloco "Dados Pessoais"
+  (seção 1 do seu form, junto com Nome, CPF, Celular)
+  ======================== -->
+<input 
+  type="email" 
+  id="campo-email" 
+  placeholder="E-mail" 
+  autocomplete="email"
+  required
+/>
+
+
+<!-- ========================
+  PASSO 3: Adicionar NOVA SEÇÃO 4 — Dados do Cartão
+  Colar ANTES do bloco de Subtotal/Total/Botão
+  ======================== -->
+<div class="section payment-section">
+  <div class="section-header">
+    <span class="section-number">4</span>
+    <h2 class="section-title">Pagamento</h2>
+  </div>
+
+  <!-- Abas de método de pagamento (opcional mas recomendado) -->
+  <div class="payment-tabs">
+    <button type="button" class="tab-btn active" data-tab="cartao">💳 Cartão de Crédito</button>
+    <button type="button" class="tab-btn" data-tab="pix">PIX</button>
+  </div>
+
+  <!-- Tab: Cartão de Crédito -->
+  <div id="tab-cartao" class="tab-content active">
+    <div class="card-fields-wrapper">
+
+      <!-- Número do cartão — campo iframe do MP -->
+      <div class="field-row">
+        <label>Número do Cartão</label>
+        <div id="form-checkout__cardNumber" class="mp-iframe-field"></div>
+      </div>
+
+      <!-- Validade + CVV lado a lado -->
+      <div class="field-row field-row--half">
+        <div>
+          <label>Validade</label>
+          <div id="form-checkout__expirationDate" class="mp-iframe-field"></div>
+        </div>
+        <div>
+          <label>CVV</label>
+          <div id="form-checkout__securityCode" class="mp-iframe-field"></div>
+        </div>
+      </div>
+
+      <!-- Nome no cartão — input normal -->
+      <div class="field-row">
+        <label>Nome no Cartão</label>
+        <input 
+          type="text" 
+          id="form-checkout__cardholderName" 
+          placeholder="Nome como está impresso" 
+          class="mp-text-field"
+          autocomplete="cc-name"
+        />
+      </div>
+
+      <!-- Parcelas -->
+      <div class="field-row">
+        <label>Parcelas</label>
+        <select id="form-checkout__installments" class="mp-select"></select>
+      </div>
+
+      <!-- Campos ocultos necessários pelo MP SDK -->
+      <select id="form-checkout__issuer"             style="display:none"></select>
+      <select id="form-checkout__identificationType" style="display:none"></select>
+      <!-- identificationNumber e email vêm do form existente (CPF e email) -->
+      <input id="form-checkout__identificationNumber" type="text" style="display:none" />
+      <input id="form-checkout__cardholderEmail"      type="text" style="display:none" />
+
+      <!-- Barra de carregamento MP (enquanto busca banco/parcelas) -->
+      <progress id="mp-progress-bar" class="mp-progress" value="0">Carregando...</progress>
+    </div>
+  </div>
+
+  <!-- Tab: PIX (placeholder — implementar se quiser) -->
+  <div id="tab-pix" class="tab-content" style="display:none">
+    <div class="pix-info">
+      <p>🟢 PIX com aprovação em segundos</p>
+      <p style="color:#666; font-size:14px;">
+        Ao finalizar, você receberá o QR Code para pagamento.
+      </p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========================
+  PASSO 4: Alterar o botão "FINALIZAR COMPRA" existente
+  Adicionar o atributo id="btn-finalizar" (se ainda não tiver)
+  e garantir que é do tipo button (não submit)
+  ======================== -->
+<!--
+  ANTES (seu botão atual — verifique o tipo):
+  <button class="btn-finalizar">FINALIZAR COMPRA</button>
+
+  DEPOIS (substituir por):
+-->
+<button type="button" id="btn-finalizar" class="btn-finalizar">
+  FINALIZAR COMPRA
+</button>
+
+
+<!-- ============================================================
+  PASSO 5: CSS — Adicionar no <style> ou no seu CSS externo
+  ============================================================ -->
+<style>
+/* ---- Seção de pagamento ---- */
+.payment-section {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+/* ---- Abas Cartão / PIX ---- */
+.payment-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.tab-btn {
+  flex: 1;
+  padding: 10px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  background: #f8f8f8;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+}
+.tab-btn.active {
+  border-color: #009EE3;
+  background: #E8F6FE;
+  color: #009EE3;
+}
+
+/* ---- Campos do cartão ---- */
+.card-fields-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.field-row label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #555;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.field-row--half {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Campos iframe do MP (cardNumber, expirationDate, securityCode) */
+.mp-iframe-field {
+  height: 44px;
+  border: 1.5px solid #E0E0E0;
+  border-radius: 8px;
+  padding: 0 12px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  transition: border-color .2s;
+}
+.mp-iframe-field:focus-within {
+  border-color: #009EE3;
+}
+
+/* Input normal do nome no cartão */
+.mp-text-field,
+.mp-select {
+  width: 100%;
+  height: 44px;
+  border: 1.5px solid #E0E0E0;
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 15px;
+  background: #fff;
+  box-sizing: border-box;
+  outline: none;
+}
+.mp-text-field:focus,
+.mp-select:focus {
+  border-color: #009EE3;
+}
+
+/* Barra de progresso do MP */
+.mp-progress {
+  width: 100%;
+  display: none;
+  height: 4px;
+  border-radius: 4px;
+  accent-color: #009EE3;
+}
+
+/* Estado de carregamento do botão */
+#btn-finalizar:disabled {
+  opacity: .7;
+  cursor: not-allowed;
+}
+
+/* Mensagens de feedback */
+.payment-feedback {
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  display: none;
+  margin-top: 12px;
+  text-align: center;
+}
+.payment-feedback.success {
+  background: #E6F9F0;
+  color: #00A650;
+  border: 1px solid #00A650;
+  display: block;
+}
+.payment-feedback.error {
+  background: #FDECEA;
+  color: #CC2B00;
+  border: 1px solid #CC2B00;
+  display: block;
+}
+</style>
+
+
+<!-- ============================================================
+  PASSO 6: JavaScript — Adicionar ANTES do </body>
+  !! SUBSTITUA as variáveis marcadas com !!
+  ============================================================ -->
+<script>
+(function() {
+
+  // ---- CONFIGURAÇÃO ---- //
+  const MP_PUBLIC_KEY      = 'APP_USR-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX'; // !! sua Public Key de PRODUÇÃO
+  const WORKER_PAYMENT_URL = 'https://adega-payment.SEU_SUBDOMINIO.workers.dev/payment'; // !! URL do Worker
+
+  // IDs dos campos do SEU form atual (ajuste se seus IDs forem diferentes)
+  const FIELD_NOME       = 'campo-nome';
+  const FIELD_CPF        = 'campo-cpf';
+  const FIELD_CELULAR    = 'campo-celular';
+  const FIELD_EMAIL      = 'campo-email';
+  const FIELD_RUA        = 'campo-rua';
+  const FIELD_NUMERO     = 'campo-numero';
+  const FIELD_COMPLEMENT = 'campo-complemento';
+  const FIELD_BAIRRO     = 'campo-bairro';
+  const FIELD_CEP        = 'campo-cep'; // se tiver
+  
+  // IDs dos order bumps (checkboxes)
+  const BUMP_OLEO       = 'bump-oleo';
+  const BUMP_EXPOSITOR  = 'bump-expositor';
+  
+  // Preços base
+  const PRECO_PRINCIPAL = 149.90;
+  const PRECO_OLEO      = 39.90;
+  const PRECO_EXPOSITOR = 49.90;
+
+  // ---- HELPERS ---- //
+  function getVal(id) {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  }
+
+  function getTotal() {
+    let total = PRECO_PRINCIPAL;
+    if (document.getElementById(BUMP_OLEO)?.checked)      total += PRECO_OLEO;
+    if (document.getElementById(BUMP_EXPOSITOR)?.checked)  total += PRECO_EXPOSITOR;
+    return total;
+  }
+  
+  function getItems() {
+    const items = [
+      { id: 'faca-campeira-9', title: 'Faca Campeira 9" Carbono', quantity: 1, unit_price: PRECO_PRINCIPAL }
+    ];
+    if (document.getElementById(BUMP_OLEO)?.checked) {
+      items.push({ id: 'oleo-mineral', title: 'Óleo Mineral para Metal', quantity: 1, unit_price: PRECO_OLEO });
+    }
+    if (document.getElementById(BUMP_EXPOSITOR)?.checked) {
+      items.push({ id: 'expositor-madeira', title: 'Expositor de Madeira Premium', quantity: 1, unit_price: PRECO_EXPOSITOR });
+    }
+    return items;
+  }
+
+  function showFeedback(type, msg) {
+    let el = document.getElementById('payment-feedback');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'payment-feedback';
+      el.className = 'payment-feedback';
+      document.getElementById('btn-finalizar').insertAdjacentElement('afterend', el);
+    }
+    el.className = 'payment-feedback ' + type;
+    el.textContent = msg;
+  }
+
+  // ---- VALIDAÇÃO DOS CAMPOS DO FORM ---- //
+  function validateForm() {
+    const nome    = getVal(FIELD_NOME);
+    const cpf     = getVal(FIELD_CPF).replace(/\D/g, '');
+    const celular = getVal(FIELD_CELULAR);
+    const email   = getVal(FIELD_EMAIL);
+    const rua     = getVal(FIELD_RUA);
+    const numero  = getVal(FIELD_NUMERO);
+
+    if (!nome)              { alert('Preencha seu nome completo.');           return false; }
+    if (cpf.length !== 11)  { alert('CPF inválido. Digite apenas os 11 números.'); return false; }
+    if (!celular)           { alert('Preencha seu celular com WhatsApp.');    return false; }
+    if (!email || !email.includes('@')) { alert('Preencha um e-mail válido.'); return false; }
+    if (!rua)               { alert('Preencha o endereço (rua).');            return false; }
+    if (!numero)            { alert('Preencha o número do endereço.');        return false; }
+    return true;
+  }
+
+  // ---- ABAS CARTÃO/PIX ---- //
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).style.display = 'block';
+    });
+  });
+
+  // ---- INICIALIZAÇÃO DO MP CARDFORM ---- //
+  const mp = new MercadoPago(MP_PUBLIC_KEY, { locale: 'pt-BR' });
+
+  // Sincroniza o campo oculto identificationNumber com o CPF já digitado
+  function syncCpf() {
+    const cpf = getVal(FIELD_CPF).replace(/\D/g, '');
+    const hiddenCpf = document.getElementById('form-checkout__identificationNumber');
+    if (hiddenCpf) hiddenCpf.value = cpf;
+  }
+  document.getElementById(FIELD_CPF)?.addEventListener('input', syncCpf);
+
+  // Sincroniza o campo oculto cardholderEmail com o email já digitado
+  function syncEmail() {
+    const email = getVal(FIELD_EMAIL);
+    const hiddenEmail = document.getElementById('form-checkout__cardholderEmail');
+    if (hiddenEmail) hiddenEmail.value = email;
+  }
+  document.getElementById(FIELD_EMAIL)?.addEventListener('input', syncEmail);
+
+  const cardForm = mp.cardForm({
+    amount: String(getTotal().toFixed(2)),
+    iframe: true,
+    form: {
+      id: 'form-checkout',  // !! se seu form tiver outro id, mude aqui
+      cardNumber:           { id: 'form-checkout__cardNumber',           placeholder: '•••• •••• •••• ••••' },
+      expirationDate:       { id: 'form-checkout__expirationDate',       placeholder: 'MM/AA' },
+      securityCode:         { id: 'form-checkout__securityCode',         placeholder: 'CVV' },
+      cardholderName:       { id: 'form-checkout__cardholderName',       placeholder: 'Nome impresso no cartão' },
+      issuer:               { id: 'form-checkout__issuer' },
+      installments:         { id: 'form-checkout__installments' },
+      identificationType:   { id: 'form-checkout__identificationType' },
+      identificationNumber: { id: 'form-checkout__identificationNumber' },
+      cardholderEmail:      { id: 'form-checkout__cardholderEmail' },
+    },
+    callbacks: {
+
+      onFormMounted: (error) => {
+        if (error) { console.error('[MP] CardForm mount error:', error); return; }
+        console.log('[MP] CardForm pronto.');
+        // Pre-preenche os campos ocultos que vêm do form existente
+        syncCpf();
+        syncEmail();
+        // Define CPF como tipo de documento padrão
+        const tipoDocEl = document.getElementById('form-checkout__identificationType');
+        if (tipoDocEl) {
+          tipoDocEl.value = 'CPF';
+          tipoDocEl.dispatchEvent(new Event('change'));
+        }
+      },
+
+      onSubmit: async (event) => {
+        event.preventDefault();
+
+        // 1. Valida campos do form
+        if (!validateForm()) return;
+
+        // 2. Sincroniza campos ocultos antes de tokenizar
+        syncCpf();
+        syncEmail();
+
+        const btn = document.getElementById('btn-finalizar');
+        btn.disabled    = true;
+        btn.textContent = '⏳ Processando...';
+
+        try {
+          const {
+            paymentMethodId:   payment_method_id,
+            issuerId:          issuer_id,
+            cardholderEmail:   emailMP,
+            amount,
+            token,
+            installments,
+            identificationNumber,
+            identificationType,
+          } = cardForm.getCardFormData();
+
+          // Monta payload completo para o Worker
+          const payload = {
+            token,
+            issuer_id,
+            payment_method_id,
+            transaction_amount: parseFloat(amount),
+            installments:       parseInt(installments, 10),
+            description:        'Compra na Adega Suleserra',
+            payer: {
+              email:      emailMP || getVal(FIELD_EMAIL),
+              first_name: getVal(FIELD_NOME).split(' ')[0],
+              last_name:  getVal(FIELD_NOME).split(' ').slice(1).join(' ') || '-',
+              identification: {
+                type:   identificationType || 'CPF',
+                number: identificationNumber || getVal(FIELD_CPF).replace(/\D/g, ''),
+              },
+              phone: {
+                area_code: getVal(FIELD_CELULAR).replace(/\D/g, '').slice(0, 2),
+                number:    getVal(FIELD_CELULAR).replace(/\D/g, '').slice(2),
+              },
+              address: {
+                zip_code:      getVal(FIELD_CEP).replace(/\D/g, ''),
+                street_name:   getVal(FIELD_RUA),
+                street_number: parseInt(getVal(FIELD_NUMERO), 10) || 0,
+                neighborhood:  getVal(FIELD_BAIRRO),
+              },
+            },
+            additional_info: {
+              items: getItems(),
+              payer: {
+                first_name: getVal(FIELD_NOME).split(' ')[0],
+                last_name:  getVal(FIELD_NOME).split(' ').slice(1).join(' ') || '-',
+                phone: {
+                  area_code: getVal(FIELD_CELULAR).replace(/\D/g, '').slice(0, 2),
+                  number:    getVal(FIELD_CELULAR).replace(/\D/g, '').slice(2),
+                },
+              },
+            },
+          };
+
+          // 3. Envia para o Cloudflare Worker
+          const res = await fetch(WORKER_PAYMENT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error('Worker error ' + res.status + ': ' + errText);
+          }
+
+          const data = await res.json();
+          console.log('[MP] Payment response:', data);
+
+          // 4. Trata o resultado
+          if (data.status === 'approved') {
+            showFeedback('success', '✅ Pagamento aprovado! Obrigado pela compra!');
+            // Opcional: redirecionar para página de obrigado
+            // setTimeout(() => { window.location.href = '/obrigado.html?id=' + data.id; }, 2000);
+            btn.textContent = '✅ Pedido Confirmado!';
+
+          } else if (data.status === 'in_process' || data.status === 'pending') {
+            showFeedback('success', '🕐 Pagamento em análise. Você receberá um e-mail em breve.');
+            btn.textContent = 'Pedido em Análise';
+
+          } else {
+            // Pagamento recusado
+            const motivo = {
+              cc_rejected_insufficient_amount: 'Saldo insuficiente no cartão.',
+              cc_rejected_bad_filled_security_code: 'CVV incorreto.',
+              cc_rejected_bad_filled_date: 'Data de validade incorreta.',
+              cc_rejected_bad_filled_card_number: 'Número do cartão inválido.',
+              cc_rejected_call_for_authorize: 'Cartão bloqueado. Contate o banco.',
+              cc_rejected_blacklist: 'Cartão não autorizado.',
+            }[data.status_detail] || 'Pagamento não aprovado. Verifique os dados ou tente outro cartão.';
+
+            showFeedback('error', '❌ ' + motivo);
+            btn.disabled    = false;
+            btn.textContent = 'FINALIZAR COMPRA';
+          }
+
+        } catch (err) {
+          console.error('[MP] Erro:', err);
+          showFeedback('error', '❌ Erro ao processar. Verifique sua conexão e tente novamente.');
+          btn.disabled    = false;
+          btn.textContent = 'FINALIZAR COMPRA';
+        }
+      },
+
+      onFetching: (resource) => {
+        console.log('[MP] Carregando:', resource);
+        const bar = document.getElementById('mp-progress-bar');
+        if (bar) {
+          bar.style.display = 'block';
+          bar.removeAttribute('value');
+        }
+        return () => {
+          if (bar) {
+            bar.setAttribute('value', '0');
+            bar.style.display = 'none';
+          }
+        };
+      },
+
+      onError: (errors) => {
+        console.error('[MP] Erros no CardForm:', errors);
+      },
+
+    },
+  });
+
+  // Recalcula o amount quando order bumps mudam
+  [BUMP_OLEO, BUMP_EXPOSITOR].forEach(id => {
+    document.getElementById(id)?.addEventListener('change', () => {
+      // CardForm recalcula automaticamente ao submeter;
+      // aqui apenas atualizamos o display do total (que provavelmente
+      // você já tem no seu código existente)
+      const total = getTotal();
+      document.querySelectorAll('.valor-total').forEach(el => {
+        el.textContent = 'R$ ' + total.toFixed(2).replace('.', ',');
+      });
+    });
+  });
+
+  // Botão "FINALIZAR COMPRA" dispara o submit do CardForm
+  document.getElementById('btn-finalizar')?.addEventListener('click', () => {
+    const tabAtiva = document.querySelector('.tab-btn.active')?.dataset.tab;
+    if (tabAtiva === 'pix') {
+      // TODO: implementar fluxo PIX se necessário
+      alert('PIX em breve! Use o cartão por enquanto.');
+      return;
+    }
+    // Dispara o submit do form que o CardForm está escutando
+    document.getElementById('form-checkout')?.dispatchEvent(new Event('submit'));
+  });
+
+})();
+</script>

@@ -1,0 +1,12 @@
+name = "adega-payment"
+main = "worker.js"
+compatibility_date = "2024-01-01"
+
+# Rotas (ajuste para o seu domínio)
+# routes = [
+#   { pattern = "adegasuleserra.com.br/api/payment", zone_name = "adegasuleserra.com.br" }
+# ]
+
+# Secrets (NÃO coloque o token aqui — use: wrangler secret put MP_ACCESS_TOKEN)
+# [vars]
+# ALGUMA_VAR_PUBLICA = "valor"
