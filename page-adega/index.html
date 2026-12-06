@@ -238,6 +238,16 @@
       .ig-follow { margin-top: 26px; color: var(--muted); font-size: 1rem; }
       .ig-follow a { color: var(--gold-2); font-weight: 800; text-decoration: none; }
       .ig-follow a:hover { text-decoration: underline; }
+      .quote .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .quote .top .stars { font-size: .82rem; letter-spacing: 1px; }
+      .quote .when { font-size: .78rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+      .quote .txt { font-size: .99rem; line-height: 1.62; color: var(--ink-2); }
+      .names-box { margin-top: 26px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+      .names-box h3 { font-size: 1.35rem; margin-bottom: 6px; }
+      .names-box p { color: var(--muted); font-size: .95rem; margin-bottom: 16px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip { border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-size: .88rem; font-weight: 600; color: var(--ink-2); background: var(--bg-2); }
+      .chip .st { color: #f5b921; margin-right: 6px; }
 
       /* ============ REELS ============ */
       .reel-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
@@ -333,7 +343,7 @@
           <span class="hero-rating">
             <span class="shield-mini"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/4QD4RXhpZgAATU0AKgAAAAgABwESAAMAAAABAAEAAAEaAAUAAAABAAAAYgEbAAUAAAABAAAAagEoAAMAAAABAAIAAAExAAIAAABBAAAAcgE7AAIAAAASAAAAtIdpAAQAAAABAAAAxgAAAAAAAABgAAAAAQAAAGAAAAABQ2FudmEgKE1ldGFsKSBkb2M9REFHMG1OQmU3NkUgdXNlcj1VQUZlM2lrVlJHVSBicmFuZD1CQUZlM3FNOVpGawAASXNhYWMgZGEgc2lsdmVpcmEAAAOgAQADAAAAAQABAACgAgAEAAAAAQAABDigAwAEAAAAAQAAB4AAAAAA/+EKGGh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8APD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iWE1QIENvcmUgNi4wLjAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iPiA8ZGM6Y3JlYXRvcj4gPHJkZjpTZXE+IDxyZGY6bGk+SXNhYWMgZGEgc2lsdmVpcmE8L3JkZjpsaT4gPC9yZGY6U2VxPiA8L2RjOmNyZWF0b3I+IDxkYzp0aXRsZT4gPHJkZjpBbHQ+IDxyZGY6bGkgeG1sOmxhbmc9IngtZGVmYXVsdCI+RGVzaWduIHNlbSBub21lIC0gMTwvcmRmOmxpPiA8L3JkZjpBbHQ+IDwvZGM6dGl0bGU+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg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" alt="" /></span>
             <span class="stars" aria-hidden="true">★★★★★</span>
-            <span><strong>4,9 no Google</strong> · 59 avaliações · Gramado, RS</span>
+            <span><strong>4,9 no Google</strong> · 58 avaliações de 5 estrelas · Gramado, RS</span>
           </span>
           <h1>A faca que você vê cortar, <em>com o seu nome gravado.</em></h1>
           <p class="sub">Facas artesanais com demonstração de corte ao vivo, vinhos, queijos e os sabores da Serra Gaúcha — em frente à Igreja São Pedro, no coração de Gramado, com envio para todo o Brasil.</p>
@@ -357,7 +367,7 @@
       <div class="stats" aria-label="Números da loja">
         <div class="wrap stats-in">
           <div class="stat"><span class="stat-num" data-count="4.9" data-decimals="1">4,9</span><span class="stat-lbl">nota no Google</span></div>
-          <div class="stat"><span class="stat-num" data-count="59">59</span><span class="stat-lbl">avaliações de clientes</span></div>
+          <div class="stat"><span class="stat-num" data-count="58">58</span><span class="stat-lbl">avaliações de 5 estrelas no Google</span></div>
           <div class="stat"><span class="stat-num" data-count="100" data-suffix="%">100%</span><span class="stat-lbl">das avaliações respondidas</span></div>
           <div class="stat"><span class="stat-num" data-count="28119">28.119</span><span class="stat-lbl">seguidores no Instagram</span></div>
         </div>
@@ -450,7 +460,7 @@
             <div class="diff"><span class="n">02</span><div><h3>Seu nome gravado na hora</h3><p>Personalização feita na loja, enquanto você espera: nome, data, escudo do time ou a foto de quem você ama na lâmina. Presente pronto em minutos.</p></div></div>
             <div class="diff"><span class="n">03</span><div><h3>Em frente à Igreja São Pedro</h3><p>Galeria da Praça, no final da galeria, no coração de Gramado. Aberto todos os dias, das 10h às 22h — inclusive feriados.</p></div></div>
             <div class="diff"><span class="n">04</span><div><h3>De Gramado para todo o Brasil</h3><p>Comprou pelo WhatsApp, a gente embala e envia com código de rastreio. Pagando a faca no Pix, o frete é grátis.</p></div></div>
-            <div class="diff"><span class="n">05</span><div><h3>Atendimento de verdade</h3><p>Respondemos 100% das avaliações no Google — todas as 59. No WhatsApp, você fala com a equipe da loja, não com robô.</p></div></div>
+            <div class="diff"><span class="n">05</span><div><h3>Atendimento de verdade</h3><p>Respondemos 100% das avaliações no Google — todas, uma por uma. No WhatsApp, você fala com a equipe da loja, não com robô.</p></div></div>
             <div class="diff"><span class="n">06</span><div><h3>Presente e brinde corporativo</h3><p>Kits com vinhos, queijos, licores e facas personalizadas com a marca da sua empresa — montados na loja, prontos para entregar.</p></div></div>
           </div>
           <div class="gallery-strip">
@@ -546,7 +556,7 @@
             <div class="txt">
               <p class="sec-num">05 — Avaliações</p>
               <h2 class="sec-title">Quem já veio recomenda. Quem não veio, sonha em vir.</h2>
-              <p class="sec-lead">Nada aqui é frase de efeito: é a nota real do Google e comentários reais, públicos, do nosso Instagram — de quem comprou, de quem visitou e de quem ainda vai conhecer a loja.</p>
+              <p class="sec-lead">Avaliações reais e públicas da loja no Google, com o texto original de cada cliente, das mais recentes às mais antigas — aqui estão todas as de 5 estrelas.</p>
             </div>
           </div>
           <div class="reviews-grid">
@@ -557,7 +567,7 @@
               </span>
               <div class="num">4,9</div>
               <span class="stars" aria-label="4,9 de 5 estrelas">★★★★★</span>
-              <p class="lbl">59 avaliações no Google<br />Todas respondidas pelo proprietário</p>
+              <p class="lbl">58 avaliações de 5 estrelas no Google<br />Todas respondidas pelo proprietário</p>
             </aside>
             <div>
               <div class="featured">
@@ -566,35 +576,252 @@
               </div>
               <div class="quotes">
                 <article class="quote">
-                  <span class="src">Comentário no Instagram</span>
-                  <p class="q">“Comprei e super indico, atendimento maravilhoso, facas maravilhosas, tudo top.”</p>
-                  <p class="meta"><strong>Ionara de Sá</strong>no post da faca, 28/11/2026</p>
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">Há 3 dias</span></div>
+                  <p class="txt">“Excelente!!!”</p>
+                  <p class="meta"><strong>Humberto Reis</strong>avaliação no Google</p>
                 </article>
                 <article class="quote">
-                  <span class="src">Comentário no Instagram</span>
-                  <p class="q">“A minha já chegouuu.”</p>
-                  <p class="meta"><strong>Jani Ninha</strong>cliente que comprou online e recebeu em casa · post da faca, 28/11/2026</p>
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">Há 3 dias</span></div>
+                  <p class="txt">“Ótimo atendimento, mercadorias de boa qualidade,envio rápido”</p>
+                  <p class="meta"><strong>Nasce Souza</strong>avaliação no Google</p>
                 </article>
                 <article class="quote">
-                  <span class="src">Comentário no Instagram</span>
-                  <p class="q">“As melhores joias de Gramado.”</p>
-                  <p class="meta"><strong>Iago Medeiros</strong>em reel da loja, 18/12/2025</p>
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">Há 3 dias</span></div>
+                  <p class="txt">“Excelente custo benefício. Vinhos 3 por 59,90 com degustação. Adorei o sabor dos vinhos. Alfajor preço excelente também.”</p>
+                  <p class="meta"><strong>HMF Brande</strong>avaliação no Google</p>
                 </article>
                 <article class="quote">
-                  <span class="src">Comentário no Instagram</span>
-                  <p class="q">“Só produto top! Recomendo.”</p>
-                  <p class="meta"><strong>Eduardo Narciso Jr</strong>em reel da loja, 20/12/2025</p>
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">Há 3 dias</span></div>
+                  <p class="txt">“Lugar adorável , super receptivo. Eu indico.”</p>
+                  <p class="meta"><strong>Eliana Garcia</strong>avaliação no Google</p>
                 </article>
                 <article class="quote">
-                  <span class="src">Comentário no Instagram</span>
-                  <p class="q">“O melhor lugar.”</p>
-                  <p class="meta"><strong>Rejane Pasqual</strong>em reel da loja, 14/12/2025</p>
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">Há 4 dias</span></div>
+                  <p class="txt">“Eu Particularmente adorei tudo 🤠”</p>
+                  <p class="meta"><strong>Isaac Silveira</strong>avaliação no Google</p>
                 </article>
                 <article class="quote">
-                  <span class="src">Comentário no Instagram</span>
-                  <p class="q">“Nunca fui. Quando for em Gramado passo aí. É meu sonho conhecer Gramado e ir num lugar top desse.”</p>
-                  <p class="meta"><strong>Deivity Rosa</strong>seguidor que ainda vai conhecer a loja · em reel, 19/12/2025</p>
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">Há 4 dias</span></div>
+                  <p class="txt">“Tudo certo.. e muito rápido na entrega.”</p>
+                  <p class="meta"><strong>Savio Sampaio</strong>avaliação no Google</p>
                 </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">Há 4 dias</span></div>
+                  <p class="txt">“Empresa confiável, muito responsável. Comprei uma faca, na minha visita a Gramado e recebi por postagem em meu endereço. Recomendo negocio com essa empresa.”</p>
+                  <p class="meta"><strong>Cardoso Filho</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">Há 1 semana</span></div>
+                  <p class="txt">“Atendimento ótimo, respondendo rapidamente, com vídeos e mensagens de voz, senti muita segurança, produto chegou antes do dia, produto de ótima qualidade e muito lindo, irei comprar mais e recomendo”</p>
+                  <p class="meta"><strong>Sandra Maria Silveira</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">Há 1 semana</span></div>
+                  <p class="txt">“Excelente produto!! Gostei e muito. Fiquei com medo de comprar, mas deu tudo certo. Vou comprar mais com certeza. NH RS.”</p>
+                  <p class="meta"><strong>Jeferson Eloy</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">Há 1 semana</span></div>
+                  <p class="txt">“Protudo de alta qualidade super confortável”</p>
+                  <p class="meta"><strong>Danilo Melo de Oliveira</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">Há 3 semanas</span></div>
+                  <p class="txt">“Boa aparência, excelente corte. Muito bonita.”</p>
+                  <p class="meta"><strong>Laerte Jorge Grabowski</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">Há 3 semanas</span></div>
+                  <p class="txt">“Chegou antes do prazo, atendendo maravilhoso me ajudou com todas as dúvidas que eu tinha,chegou tudo em perfeito estado, recomendo de olhos fechados 🥰”</p>
+                  <p class="meta"><strong>Kaylaine Rosa</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">Há 4 semanas</span></div>
+                  <p class="txt">“Simplesmente Excepcional!!! Desde o atendimento, a qualidade dos produtos, produto chegou antes do tempo estimado com a embalagem 100%, pós venda também incrível, cada detalhe importante mesmo. Se está em dúvida, sua dúvida acaba aqui, pode comprar sem medo que eles tem muita qualidade. Muito obrigado!”</p>
+                  <p class="meta"><strong>Arthur Boldrin</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">Há 7 semanas</span></div>
+                  <p class="txt">“Atendimento perfeito do Jhonatan pelo WhatsApp e presencial. Adega super top linda e com ótimos produtos e ótimo preço. Degustação vinhos ótimo top. Marca Recantos do Sul. Ótimo. Adega super top.”</p>
+                  <p class="meta"><strong>Marquinhos</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">Há 16 semanas</span></div>
+                  <p class="txt">“Excelente atendimento e vinhos coloniais com preços bons.”</p>
+                  <p class="meta"><strong>Paulo Oliveira</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">Há 18 semanas</span></div>
+                  <p class="txt">“Atendimento impecável”</p>
+                  <p class="meta"><strong>Daiane Gomes</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">Há 46 semanas</span></div>
+                  <p class="txt">“Ótimos produtos”</p>
+                  <p class="meta"><strong>Alexandre Candido Salazar</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">6 de ago. de 2025</span></div>
+                  <p class="txt">“Muito bom”</p>
+                  <p class="meta"><strong>Ryan Chagas</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">5 de ago. de 2025</span></div>
+                  <p class="txt">“Atendimento top, preço excelente. Recomendo para todos que vierem a Gramado...”</p>
+                  <p class="meta"><strong>New Tech Importados e Nacionais</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">2 de ago. de 2025</span></div>
+                  <p class="txt">“Lugar excelente, muito bom. Índico muito!”</p>
+                  <p class="meta"><strong>mara duarte martins</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">2 de ago. de 2025</span></div>
+                  <p class="txt">“Melhor lugar”</p>
+                  <p class="meta"><strong>Crislaine Bueno</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">2 de ago. de 2025</span></div>
+                  <p class="txt">“Muito bom”</p>
+                  <p class="meta"><strong>Duarte Claudio</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">25 de jul. de 2025</span></div>
+                  <p class="txt">“maravilhosos, adoro ir, recomendo dms”</p>
+                  <p class="meta"><strong>Mariana Bacelar</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">21 de jul. de 2025</span></div>
+                  <p class="txt">“Bah a melhor da serra gaúcha preço muito justo atendimento sensacional do Nosso querido Amigo isaac que indicou um salame sensacional que o vendedor me serviu”</p>
+                  <p class="meta"><strong>kenedy</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">21 de jul. de 2025</span></div>
+                  <p class="txt">“Aqui achei um vinho velhinho e gostoso. Pensa num vinho bom!”</p>
+                  <p class="meta"><strong>Zenilda BATISTA</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">19 de jul. de 2025</span></div>
+                  <p class="txt">“Estrelinha 5 porque vocês são os nota 10! Amo as queridas bebinhas.”</p>
+                  <p class="meta"><strong>Rerivaldo Júnior</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">17 de jul. de 2025</span></div>
+                  <p class="txt">“A adega oferece preços justos com ótimas marcas, adorei! Fui muito bem atendido e a qualidade dos produtos é incrível! Seleção de marcas top, atendimento nota 10 e produtos de altíssima qualidade!”</p>
+                  <p class="meta"><strong>Teteh tavares</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">2 de jul. de 2025</span></div>
+                  <p class="txt">“Nossa muito boa adorei as facas”</p>
+                  <p class="meta"><strong>Marcos Rocha</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">26 de jun. de 2025</span></div>
+                  <p class="txt">“Excelente atendimento, recomendo muito, super atenciosos, os vinhos são maravilhosos, as facas são excelentes, as geleias um espetáculo, queijos salames muito saborosos e as cachaça nossa, recomendo muito!!”</p>
+                  <p class="meta"><strong>Carlos Reichel</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">3 de jun. de 2025</span></div>
+                  <p class="txt">“Excelente atendimento. Ótimos produtos e preços justos. Recomendo a visita.”</p>
+                  <p class="meta"><strong>Marco Gamborgi</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">26 de mai. de 2025</span></div>
+                  <p class="txt">“Atendimento 10/10 nota dos produto 10/10 tudo muito bom gurisada ta de parabéns são muitos parceiros 🤙🤙”</p>
+                  <p class="meta"><strong>Renan Custódio</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">22 de mai. de 2025</span></div>
+                  <p class="txt">“Realmente uma das melhores,fui por indicação do Instagram e é muito boa, ótimo atendimento e um bom preço, voltarei novamente.”</p>
+                  <p class="meta"><strong>pawer976 ff</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">21 de mai. de 2025</span></div>
+                  <p class="txt">“Loja maravilhosa e com produtos excelente da serra gaúcha”</p>
+                  <p class="meta"><strong>Claudiareis Reis</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">21 de mai. de 2025</span></div>
+                  <p class="txt">“Melhor adega de vinhos, melhores queijos e cachaça que encontrei, o atendimento no 10 e o preço muito acessível.”</p>
+                  <p class="meta"><strong>juliano Henrique</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">21 de mai. de 2025</span></div>
+                  <p class="txt">“Ambiente muito aconchegante! Super indico”</p>
+                  <p class="meta"><strong>Felipe Weber</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">16 de mai. de 2025</span></div>
+                  <p class="txt">“Atendimento top e produtos de boa qualidade, recomendo!”</p>
+                  <p class="meta"><strong>Carla Reinehr</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">16 de mai. de 2025</span></div>
+                  <p class="txt">“Melhor adega do Brasil, atendimento TOP, impossível ir à Gramado e não fazer uma visita.”</p>
+                  <p class="meta"><strong>Bruno Lira</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">16 de mai. de 2025</span></div>
+                  <p class="txt">“Perfeito!!! Ótimo atendimento e produtos de extrema qualidade. Já comprei de forma remota e recebi meus produtos bem rápido. Empresa de confiança.”</p>
+                  <p class="meta"><strong>Alexandre Braun</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">16 de mai. de 2025</span></div>
+                  <p class="txt">“Melhor adega do sul!”</p>
+                  <p class="meta"><strong>Edhgard Busnadiego</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">16 de mai. de 2025</span></div>
+                  <p class="txt">“Ótimo atendimento, ambiente limpo organizado equipe muito educada. Sou de Goiânia e me senti em casa no local. Recomento a todos daqui a conhecer o local.”</p>
+                  <p class="meta"><strong>Zeik Albery Tavares</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">20 de dez. de 2024</span></div>
+                  <p class="txt">“Atendimento muito bom, pessoal atencioso e o mais importante: vinhos deliciosos e com bom preço!”</p>
+                  <p class="meta"><strong>Samara Fulan</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">13 de jul. de 2024</span></div>
+                  <p class="txt">“Super indico”</p>
+                  <p class="meta"><strong>Cristiane Rodrigues De Moraes</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">29 de mai. de 2023</span></div>
+                  <p class="txt">“Amei!!! Atendimento muito acolhedor!!! Parabéns 👏”</p>
+                  <p class="meta"><strong>Terapeuta Débora Perroni - Sala de Maya</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">5 de jan. de 2023</span></div>
+                  <p class="txt">“Atendimento impecável e preços justos!!”</p>
+                  <p class="meta"><strong>Júlia Correa (dekaju)</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">17 de abr. de 2022</span></div>
+                  <p class="txt">“Um cantinho especial, com pessoas cordiais que atendem os clientes com muita gentileza e carinho! Vinhos, queijos, salames, licores deliciosos, enfim, um pouco de tudo de delicioso do Sul! Fui agraciada com um chimarrão maravilhoso! Recomendo que todos que venham a Gramado conheçam este lugar encantador! Super recomendo!”</p>
+                  <p class="meta"><strong>Vany Pereira</strong>avaliação no Google</p>
+                </article>
+                <article class="quote">
+                  <div class="top"><span class="stars" aria-label="5 de 5 estrelas">★★★★★</span><span class="when">4 de jan. de 2022</span></div>
+                  <p class="txt">“Atendimento espetacular, fui em todas as adegas e essa com certeza é sem igual! Agradeço demais pela atenção com o cliente e toda a aula que deram durante a compra.”</p>
+                  <p class="meta"><strong>Thita Valone</strong>avaliação no Google</p>
+                </article>
+              </div>
+              <div class="names-box">
+                <h3>Também deram 5 estrelas</h3>
+                <p>Estes clientes avaliaram a loja com a nota máxima no Google, sem deixar comentário escrito:</p>
+                <div class="chips">
+                  <span class="chip"><span class="st">★</span>Rusemberg Silva</span>
+                  <span class="chip"><span class="st">★</span>Maria Eduarda Almeida Tavares</span>
+                  <span class="chip"><span class="st">★</span>Jean Passos</span>
+                  <span class="chip"><span class="st">★</span>Maria Aparecida</span>
+                  <span class="chip"><span class="st">★</span>Sergio Goncalves</span>
+                  <span class="chip"><span class="st">★</span>Tamara bs</span>
+                  <span class="chip"><span class="st">★</span>Patryck Marques Nitzsche</span>
+                  <span class="chip"><span class="st">★</span>gustavo luis boff</span>
+                  <span class="chip"><span class="st">★</span>Martinho lopes pereira</span>
+                  <span class="chip"><span class="st">★</span>Solange Portella</span>
+                  <span class="chip"><span class="st">★</span>Oscar Valente Cardoso</span>
+                </div>
               </div>
               <p class="ig-follow">
                 <a href="https://www.instagram.com/adegasuleserra/" target="_blank" rel="noopener">@adegasuleserra</a> — 28.119 seguidores acompanham as demonstrações, as novidades e os clientes recebendo seus pedidos.
